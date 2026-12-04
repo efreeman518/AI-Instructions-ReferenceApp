@@ -3,9 +3,9 @@
   <PropertyGroup>
     <!-- Clear singular TargetFramework inherited from Directory.Build.props -->
     <TargetFramework />
-    <!-- Keep fast default Wasm restores for local web work. Before Android/iOS
-         package builds, restore once with BuildAllUnoTargets=true so platform
-         Skia runtime packages are present in the NuGet asset graph. -->
+    <!-- Keep fast default Wasm restores for local web work. Restore with
+         BuildAllUnoTargets=true before an Android/iOS package build: a browser-only
+         restore drops those platforms' packages from the NuGet asset graph. -->
     <TaskFlowUnoTargetFrameworks>net10.0-browserwasm;net10.0-android;net10.0-ios</TaskFlowUnoTargetFrameworks>
 
     <!-- shortcut: Uno.Extensions.Navigation and Uno.Extensions.Navigation.WinUI 8.0.1 emit upstream

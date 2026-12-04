@@ -160,13 +160,16 @@ internal static class TypeScriptPlaywrightRunner
 
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            return configured;
+            return Path.GetFullPath(configured, ProjectDirectory);
         }
 
         // Playwright's default cache folder on each platform the tests run on.
         return OperatingSystem.IsWindows()
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ms-playwright")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache", "ms-playwright");
+            : Path.Combine(
+                Environment.GetEnvironmentVariable("XDG_CACHE_HOME")
+                    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache"),
+                "ms-playwright");
     }
 
     private static string? GetSystemChromePath()

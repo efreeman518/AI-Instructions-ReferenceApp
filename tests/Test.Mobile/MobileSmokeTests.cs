@@ -119,5 +119,5 @@ public sealed class MobileSmokeTests
 
     /// <summary>The New Task command is on every size of the main page, so its label proves the app drew its UI.</summary>
     private static bool HasRenderedSurface(string pageSource) =>
-        pageSource.Contains("Create new task", StringComparison.Ordinal);
+        pageSource.Contains(PageObjects.ShellScreen.NewTaskButtonId, StringComparison.Ordinal);
 }

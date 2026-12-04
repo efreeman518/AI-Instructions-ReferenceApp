@@ -95,8 +95,8 @@ if (File.Exists(endpointsManifestPath))
     // Uno.Wasm.Bootstrap rewrites uno-config.js in the publish output after the SDK wrote this manifest (it patches
     // in the published dotnet.js fingerprint) and deletes the file's .br/.gz siblings, so the manifest entry for it
     // names missing files and a stale length, and a browser asking for br got a failed response. Serve that one file
-    // from disk before the manifest endpoint runs, as a plain file server (the nginx image) does. Middleware, not a
-    // competing endpoint: route selection prefers the manifest's literal route over any parameterized one.
+    // from disk before the manifest endpoint runs, as a plain file server (the nginx image) does. Middleware, not an
+    // endpoint: one on the same route would conflict with the manifest's.
     app.Use(async (context, next) =>
     {
         if (context.Request.Path != "/uno-config.js"

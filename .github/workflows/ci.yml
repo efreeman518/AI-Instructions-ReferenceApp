@@ -383,6 +383,7 @@ jobs:
             ./tests/TestResults/**/*.trx
             ./tests/TestResults/**/*.xml
             ./tests/TestResults/**/*.dmp
+            ./tests/TestResults/Test.PlaywrightUI/
           if-no-files-found: warn
 
   # Complete runnable graph proof is manual. Unlike the deterministic topology contracts, this starts every lane
