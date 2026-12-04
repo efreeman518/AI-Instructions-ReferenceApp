@@ -12,7 +12,7 @@ using TaskFlow.Infrastructure.Data;
 namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngine
 {
     [DbContext(typeof(TaskFlowFlowEngineDbContext))]
-    [Migration("20261027175928_InitialFlowEngine")]
+    [Migration("20261204004832_InitialFlowEngine")]
     partial class InitialFlowEngine
     {
         /// <inheritdoc />
@@ -21,7 +21,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("flowengine")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -54,11 +54,16 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
 
             modelBuilder.Entity("EF.FlowEngine.Outbox.Sql.FlowEngineOutboxRow", b =>
                 {
+                    b.Property<string>("InstanceId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .UseCollation("C");
+
                     b.Property<Guid>("EntryId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("AttemptCount")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer");
 
                     b.Property<string>("ClientRef")
@@ -72,11 +77,6 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                     b.Property<string>("IdempotencyKey")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)");
-
-                    b.Property<string>("InstanceId")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(2000)
@@ -95,12 +95,13 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("PublishedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.HasKey("EntryId");
+                    b.HasKey("InstanceId", "EntryId");
 
                     b.HasIndex("NextRetryAt");
 
@@ -145,10 +146,6 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
-                    b.Property<string>("CorrelationKey")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -159,20 +156,36 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                     b.Property<DateTimeOffset?>("Deadline")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("EventName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                    b.Property<string>("EventKey")
+                        .HasMaxLength(257)
+                        .HasColumnType("character varying(257)")
+                        .UseCollation("C");
+
+                    b.Property<string>("PairKey")
+                        .HasMaxLength(257)
+                        .HasColumnType("character varying(257)")
+                        .UseCollation("C");
 
                     b.Property<string>("ParentInstanceId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<string>("StartKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<string>("TenantId")
                         .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
+                        .HasColumnType("character varying(128)")
+                        .UseCollation("C");
+
+                    b.Property<string>("TenantKey")
+                        .HasMaxLength(129)
+                        .HasColumnType("character varying(129)")
+                        .UseCollation("C");
 
                     b.Property<DateTimeOffset?>("TimeoutAt")
                         .HasColumnType("timestamp with time zone");
@@ -198,13 +211,23 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
 
                     b.HasIndex("ParentInstanceId");
 
-                    b.HasIndex("Status");
+                    b.HasIndex("StartKey")
+                        .IsUnique();
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("Status");
 
                     b.HasIndex("WorkflowId");
 
-                    b.HasIndex("EventName", "CorrelationKey");
+                    b.HasIndex("EventKey", "PairKey", "Status");
+
+                    b.HasIndex("EventKey", "Status", "Id");
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("EventKey", "Status", "Id"), new[] { null, null, "C" });
+
+                    b.HasIndex("TenantId", "UpdatedAt", "Id")
+                        .IsDescending(false, true, false);
+
+                    b.HasIndex("TenantKey", "EventKey", "PairKey", "Status");
 
                     b.ToTable("Executions", "flowengine");
                 });
@@ -242,6 +265,16 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<string>("AssignmentKey")
+                        .HasMaxLength(257)
+                        .HasColumnType("character varying(257)")
+                        .UseCollation("C");
+
+                    b.Property<string>("CreatedKey")
+                        .HasMaxLength(275)
+                        .HasColumnType("character varying(275)")
+                        .UseCollation("C");
+
                     b.Property<string>("Data")
                         .IsRequired()
                         .HasColumnType("text");
@@ -254,14 +287,42 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.FlowEngi
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<string>("InstanceKey")
+                        .HasMaxLength(65)
+                        .HasColumnType("character varying(65)")
+                        .UseCollation("C");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("TenantKey")
+                        .HasMaxLength(129)
+                        .HasColumnType("character varying(129)")
+                        .UseCollation("C");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("InstanceId");
+                    b.HasIndex("DueAt")
+                        .HasFilter("\"DueAt\" IS NOT NULL AND \"Status\" IN (0, 1)");
 
-                    b.HasIndex("AssignedTo", "Status");
+                    b.HasIndex("TenantKey", "DueAt")
+                        .HasFilter("\"DueAt\" IS NOT NULL AND \"Status\" IN (0, 1)");
+
+                    b.HasIndex("AssignmentKey", "Status", "CreatedKey");
+
+                    b.HasIndex("InstanceKey", "Status", "CreatedKey");
+
+                    b.HasIndex("InstanceKey", "AssignmentKey", "Status", "CreatedKey");
+
+                    b.HasIndex("TenantKey", "AssignmentKey", "Status", "CreatedKey");
+
+                    b.HasIndex("TenantKey", "InstanceKey", "Status", "CreatedKey");
+
+                    b.HasIndex("TenantKey", "InstanceKey", "AssignmentKey", "Status", "CreatedKey");
 
                     b.ToTable("HumanTasks", "flowengine");
                 });

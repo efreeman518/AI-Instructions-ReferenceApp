@@ -391,7 +391,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.TaskFlow
                 name: "IX_BlobDeleteWork_Dispatch",
                 schema: "taskflow",
                 table: "BlobDeleteWork",
-                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc" });
+                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_BlobDeleteWork_LeaseToken",
@@ -428,7 +428,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.TaskFlow
                 name: "IX_ConsumerInbox_Retention",
                 schema: "taskflow",
                 table: "ConsumerInbox",
-                columns: new[] { "CompletedAtUtc", "LeaseExpiresUtc" });
+                columns: new[] { "CompletedAtUtc", "LeaseExpiresUtc", "Consumer", "MessageId" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_IdempotencyKey_CreatedUtc",
@@ -447,7 +447,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.TaskFlow
                 name: "IX_OutboxMessage_Dispatch",
                 schema: "taskflow",
                 table: "OutboxMessage",
-                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc" });
+                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessage_LeaseToken",

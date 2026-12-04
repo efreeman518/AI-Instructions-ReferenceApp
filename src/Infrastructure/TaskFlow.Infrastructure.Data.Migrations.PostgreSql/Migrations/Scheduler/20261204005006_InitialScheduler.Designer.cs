@@ -12,7 +12,7 @@ using TaskFlow.Infrastructure.Data;
 namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.Scheduler
 {
     [DbContext(typeof(TaskFlowSchedulerDbContext))]
-    [Migration("20261118220427_InitialScheduler")]
+    [Migration("20261204005006_InitialScheduler")]
     partial class InitialScheduler
     {
         /// <inheritdoc />
@@ -89,7 +89,10 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.Schedule
                     b.HasIndex("LeaseToken")
                         .HasDatabaseName("IX_ScheduledJob_LeaseToken");
 
-                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc")
+                    b.HasIndex("JobName", "DeadLetteredAtUtc", "AvailableAtUtc", "Id")
+                        .HasDatabaseName("IX_ScheduledJob_Job");
+
+                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount", "JobName")
                         .HasDatabaseName("IX_ScheduledJob_Dispatch");
 
                     b.ToTable("ScheduledJob", "scheduler");
@@ -171,10 +174,10 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.Schedule
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FinishedUtc")
+                    b.HasIndex("FinishedUtc", "Id")
                         .HasDatabaseName("IX_ScheduledJobRun_Finished");
 
-                    b.HasIndex("JobName", "FinishedUtc")
+                    b.HasIndex("JobName", "FinishedUtc", "Id")
                         .HasDatabaseName("IX_ScheduledJobRun_Job");
 
                     b.ToTable("ScheduledJobRun", "scheduler");
