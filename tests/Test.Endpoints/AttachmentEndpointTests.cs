@@ -49,7 +49,6 @@ public class AttachmentEndpointTests
     /// <summary>Creates client used by the surrounding test cases.</summary>
     private static HttpClient CreateClient(string style) => _fixture.CreateClient(style);
 
-    /// <summary>Creates parent task item used by the surrounding test cases.</summary>
     /// <summary>Verifies that given valid payload, when post attachment, then returns 201.</summary>
     [TestCategory("Endpoint")]
     [DataRow(EndpointStyles.Service)]

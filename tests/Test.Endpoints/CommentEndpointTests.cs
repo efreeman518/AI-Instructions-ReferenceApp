@@ -35,7 +35,6 @@ public class CommentEndpointTests
     /// <summary>Creates client used by the surrounding test cases.</summary>
     private static HttpClient CreateClient(string style) => _fixture.CreateClient(style);
 
-    /// <summary>Creates parent task item used by the surrounding test cases.</summary>
     // Comments are internal to the TaskItem aggregate (GR-15): they are created, updated, and removed
     // only through the nested /task-items/{id}/comments routes on the root, never a standalone
     // /comments write route. Reads still live on /comments.

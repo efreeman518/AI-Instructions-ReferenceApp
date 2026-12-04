@@ -133,7 +133,7 @@ function TaskEditorContent({ initialTask, isCreate, routeId }: TaskEditorContent
   })
 
   const categories = (metadataQuery.data?.categories ?? []).filter(
-    (category) => category.isActive || category.id === form.categoryId,
+    (category) => category.isActive || category.id === form.categoryId || category.id === initialTask.categoryId,
   )
   const selectedCategory = categories.find((category) => category.id === form.categoryId)
   const checklist = form.checklistItems ?? []

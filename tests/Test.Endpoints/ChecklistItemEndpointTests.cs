@@ -36,7 +36,6 @@ public class ChecklistItemEndpointTests
     /// <summary>Creates client used by the surrounding test cases.</summary>
     private static HttpClient CreateClient(string style) => _fixture.CreateClient(style);
 
-    /// <summary>Creates parent task item used by the surrounding test cases.</summary>
     // ChecklistItems are internal to the TaskItem aggregate (GR-15): created, updated, and removed
     // only through the nested /task-items/{id}/checklist-items routes on the root. Reads still live
     // on /checklist-items.

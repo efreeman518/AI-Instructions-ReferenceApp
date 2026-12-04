@@ -19,5 +19,5 @@ test("offers active categories and retains the task's assigned inactive category
   await expect(page.getByRole("option", { name: "Other inactive category" })).toHaveCount(0);
   await page.getByRole("option", { name: "Active category", exact: true }).click();
   await picker.click();
-  await expect(page.getByRole("option", { name: "Assigned category" })).toHaveCount(0);
+  await expect(page.getByRole("option", { name: "Assigned category" })).toBeVisible();
 });
