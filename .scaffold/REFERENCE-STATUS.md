@@ -73,18 +73,18 @@ A Debug restore of the Uno project followed by a Release `--no-restore` build fa
 
 ### Fast matrix
 
-Release `--no-build` after a `--no-incremental` Release solution build (0 warnings, 0 errors), run serially; 2026-10-13 (EF.* 2.0.132, EF.FlowEngine and EF.FilterBuilder 1.0.237) for Test.Unit, Test.Architecture, Test.Endpoints, Test.Integration.FlowEngine, Test.UI and Test.Mutation; 2026-09-29 for Test.PlaywrightUI; Test.Unit and Test.Architecture re-run 2026-11-07 in Debug `--no-build` after a 0-warning solution build. No failed, skipped, or inconclusive tests:
+Release `--no-build` after a `--no-incremental` Release solution build (0 warnings, 0 errors), run serially; 2026-10-13 (EF.* 2.0.132, EF.FlowEngine and EF.FilterBuilder 1.0.237) for Test.Mutation; 2026-09-29 for Test.PlaywrightUI; every other project 2026-12-03 in Debug `--no-build` (EF.* 2.0.177). No failed, skipped, or inconclusive tests:
 
 | Project | Passed | Duration |
 |---|---:|---:|
-| Test.Unit | 740 | 11 s |
-| Test.UI | 54 | 1 s |
-| Test.Architecture | 87 | 1 s |
-| Test.Endpoints | 297 | 14 s |
-| Test.Integration.FlowEngine | 40 | 0.3 s |
+| Test.Unit | 736 | 19 s |
+| Test.UI | 54 | 4 s |
+| Test.Architecture | 87 | 4 s |
+| Test.Endpoints | 298 | 33 s |
+| Test.Integration.FlowEngine | 44 | 0.7 s |
 | Test.Mutation | 27 | 0.1 s |
 | Test.PlaywrightUI (`TestCategory=Unit`) | 1 | 0.1 s |
-| **Total** | **1252** | |
+| **Total** | **1247** | |
 
 `Test.Unit` used the CI 15-second blame-hang timeout. The Release build is the analyzer gate: `TreatWarningsAsErrors` fails it on any warning-severity diagnostic. `RedisConfiguredButUnreachable_LimiterFailsOpen` bounds fail-open latency with a production-shaped connection string (373 ms). Types the EF.* packages own are tested by the package suites, not here.
 
