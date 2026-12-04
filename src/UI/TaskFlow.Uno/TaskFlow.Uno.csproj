@@ -10,7 +10,8 @@
 
     <!-- shortcut: Uno.Extensions.Navigation and Uno.Extensions.Navigation.WinUI 8.0.1 emit upstream
          IL2104 trim warnings under repository-wide TreatWarningsAsErrors (first-party code is
-         trim-clean; reproduced 2026-12-04). Remove this override when a Release browserwasm publish with PublishTrimmed=true completes cleanly. -->
+         trim-clean; reproduced 2026-12-04). Remove this override when a Release browserwasm publish
+         with PublishTrimmed=true completes cleanly. -->
     <PublishTrimmed Condition="'$(Configuration)'=='Release' AND '$(TargetFramework)'!='' AND $(TargetFramework.Contains('-browserwasm'))">false</PublishTrimmed>
     <TargetFrameworks Condition="'$(TargetFrameworkOverride)'!=''">$(TargetFrameworkOverride)</TargetFrameworks>
     <TargetFrameworks Condition="'$(TargetFrameworkOverride)'=='' and '$(BuildAllUnoTargets)'=='true'">$(TaskFlowUnoTargetFrameworks)</TargetFrameworks>

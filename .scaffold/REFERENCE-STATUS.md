@@ -141,7 +141,7 @@ Five live Azure AI Foundry tests are not run without an external endpoint and cr
 
 2026-09-16, pre-adoption package set: all 8 application images built (API, Gateway, Scheduler, DatabaseMigrator, Blazor, React, Uno, and Functions); base plus local-override Compose configuration validated; a unique 12-service NonAzure live smoke reached readiness and passed create, read, strong-ETag delete, React configuration, and Uno configuration, with zero run-owned resources left. The local CI profile intentionally excludes OpenObserve and OTLP. No VPS or Azure deployment and no load test ran. Not rerun on the 2.0 package set.
 
-Browser WASM Release sets `PublishTrimmed=false` because current Uno Navigation, Toolkit, and WinUI packages emit upstream `IL2104` under warnings-as-errors. Removal condition: those packages become trim-clean.
+Browser WASM Release sets `PublishTrimmed=false` because Uno.Extensions.Navigation and Uno.Extensions.Navigation.WinUI 8.0.1 emit upstream `IL2104` under warnings-as-errors. Removal condition: those packages become trim-clean.
 
 ### Cross-repository validation
 
