@@ -7,11 +7,10 @@ import {
 } from "../../utils/unoTestUtils";
 
 /**
- * Uno WASM renders through SkiaSharp to a single <canvas>; there is no DOM form Playwright can
- * fill (getByLabel/getByRole). Uno's own docs (features/using-skia-rendering.md, "Limitations")
- * list accessibility support as work-in-progress under Skia, and the ARIA overlay it does ship
- * only attaches after a manual "Enable accessibility" activation the app does not surface - so a
- * form-driven CRUD + 412 flow like tests/blazor/task-crud.spec.ts or tests/react/task-crud.spec.ts
+ * Uno WASM paints to a single <canvas>; there is no DOM form Playwright can fill
+ * (getByLabel/getByRole). The accessibility tree that carries roles and labels attaches only after
+ * a manual "Enable accessibility" activation the app does not surface, so a form-driven CRUD + 412
+ * flow like tests/blazor/task-crud.spec.ts or tests/react/task-crud.spec.ts
  * is not reachable here. This file stays at the same canvas-fingerprint smoke level as the other
  * Uno specs, using two independent tabs against the task list as the closest honest proxy for the
  * "two-tab" scenario: it proves concurrent sessions repaint independently rather than one tab's
