@@ -41,6 +41,10 @@
       ThemeService;
     </UnoFeatures>
 
+    <!-- The MVUX feed mock generator emits CS8714 for nullable value-type states (Uno.Extensions 8.0.1),
+         and no code here uses the mocks. Remove when a Debug build is clean without it. -->
+    <UnoDisableHotTesting>true</UnoDisableHotTesting>
+
     <!-- Default to the real gateway. Enable mock mode explicitly with /p:UseMocks=true when needed. -->
     <UseMocks Condition="'$(UseMocks)'==''">false</UseMocks>
 
@@ -51,7 +55,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <UnoSplashScreen Include="Assets\splashscreen.svg" BaseSize="128,128" Color="#6750A4" />
+    <UnoSplashScreen Include="Assets\splashscreen.svg" BaseSize="128,128" BackgroundColor="#6750A4" />
     <EmbeddedResource Include="Platforms\WebAssembly\WasmScripts\TaskFlowRuntimeConfig.js" />
   </ItemGroup>
 
