@@ -194,18 +194,6 @@
          exception neighbors, for centralized version control.
          Validate with the Infrastructure.Caching consumers and the Test.Support build. -->
     <PackageVersion Include="MessagePack" Version="3.1.12" />
-    <!-- Temporary exception: the Uno toolchain and Microsoft.AspNetCore.DataProtection 10.0.12 (via
-         EF.AspNetCore.DataProtection, reaching Functions) resolve a vulnerable cryptography transitive
-         (CVE-2026-96958, CVE-2026-96960).
-         Reason: direct reference lifts the vulnerable transitive. Remove when the parents resolve a non-vulnerable release.
-         Validate with the transitive vulnerability audit and the separate Uno build. -->
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.15" />
-    <!-- Temporary exception: Microsoft.Data.SqlClient 7.x (via EF Core SqlServer, EF.Data.SqlServer,
-         EF.FlowEngine.Clients.SqlServer and Aspire.Hosting.SqlServer) and DataProtection resolve a vulnerable
-         Pkcs (CVE-2026-84008, CVE-2026-70162).
-         Reason: direct reference lifts the vulnerable transitive. Remove when the parents resolve a non-vulnerable release.
-         Validate with the transitive vulnerability audit (Infrastructure.Data, Blazor, Functions, AppHost consumers). -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <!-- Temporary exception: shared test packages resolve vulnerable SSH.NET transitives.
          Reason: direct reference lifts every affected transitive. Remove when the parents resolve a non-vulnerable release.
          Validate with the transitive vulnerability audit and the Test.Support consumers. -->
