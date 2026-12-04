@@ -67,7 +67,8 @@
         "clientRef": "taskflow-api",
         "method": "GET",
         "path": "/api/v1/task-items/{{$.params.taskId}}",
-        "responseMapping": { "originalPriority": "$.item.priority" }
+        "responseMapping": { "originalPriority": "$.item.priority" },
+        "idempotencyKey": "$.engine.instanceId + '-read-priority'"
       },
       "edges": [
         { "on": ["Match"], "nextNodeId": "n-apply-priority" },
