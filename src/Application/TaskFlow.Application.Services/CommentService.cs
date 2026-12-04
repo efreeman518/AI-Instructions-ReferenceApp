@@ -32,7 +32,8 @@ internal class CommentService(
     public async Task<PagedResponse<CommentDto>> SearchAsync(
         SearchRequest<CommentSearchFilter> request, bool includeTotal = false, CancellationToken ct = default)
     {
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, RequestTenantId, RequestRoles, "CommentSearch");
+        SearchScope.RequireTaskOwner(request.Filter?.TaskItemId);
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, RequestTenantId, RequestRoles, "CommentSearch");
         return await repoQuery.SearchCommentsAsync(request, includeTotal, ct);
     }
 

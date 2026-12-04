@@ -30,7 +30,8 @@ internal sealed class SearchAttachmentsHandler(
     public async Task<PagedResponse<AttachmentDto>> HandleAsync(SearchAttachmentsQuery query, CancellationToken ct = default)
     {
         var request = query.Request;
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "AttachmentSearch");
+        SearchScope.RequireAttachmentOwner(request.Filter);
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "AttachmentSearch");
         return await repoQuery.SearchAttachmentsAsync(request, query.IncludeTotal, ct);
     }
 }

@@ -24,7 +24,8 @@ internal class CategoryService(
     ICategoryRepositoryTrxn repoTrxn,
     ICategoryRepositoryQuery repoQuery,
     ITenantBoundaryValidator tenantBoundaryValidator,
-    ITypedCache cache) : ICategoryService
+    ITypedCache cache,
+    ITaskMetadataCapacityRepository metadataCapacity) : ICategoryService
 {
     private Guid? RequestTenantId => requestContext.TenantId;
     private IReadOnlyCollection<string> RequestRoles => requestContext.Roles;
@@ -48,7 +49,7 @@ internal class CategoryService(
     public async Task<PagedResponse<CategoryDto>> SearchAsync(
         SearchRequest<CategorySearchFilter> request, bool includeTotal = false, CancellationToken ct = default)
     {
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, RequestTenantId, RequestRoles, "CategorySearch");
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, RequestTenantId, RequestRoles, "CategorySearch");
         return await repoQuery.SearchCategoriesAsync(request, includeTotal, ct);
     }
 
@@ -94,6 +95,8 @@ internal class CategoryService(
 
         var entityResult = dto.ToEntity(dto.TenantId);
         if (entityResult.IsFailure) return Result<DefaultResponse<CategoryDto>>.Failure(entityResult.ErrorMessage!);
+
+        await metadataCapacity.EnsureCategoryCapacityAsync(dto.TenantId, ct);
 
         var entity = entityResult.Value!;
         repoTrxn.Create(ref entity);

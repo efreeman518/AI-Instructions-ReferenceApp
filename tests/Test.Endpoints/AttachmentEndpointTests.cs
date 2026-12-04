@@ -546,7 +546,7 @@ public class AttachmentEndpointTests
         };
 
         var response = await client.PostAsJsonAsync("/api/v1/attachments/search",
-            new SearchRequest<AttachmentSearchFilter> { PageIndex = 1, PageSize = 10, Filter = new AttachmentSearchFilter { ContentTypes = contentTypes } },
+            new SearchRequest<AttachmentSearchFilter> { PageIndex = 1, PageSize = 10, Filter = new AttachmentSearchFilter { OwnerType = AttachmentOwnerType.TaskItem, OwnerId = Guid.NewGuid(), ContentTypes = contentTypes } },
             cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.CancellationToken));
@@ -572,7 +572,7 @@ public class AttachmentEndpointTests
         }
 
         var response = await client.PostAsJsonAsync("/api/v1/attachments/search",
-            new SearchRequest<AttachmentSearchFilter> { PageIndex = 1, PageSize = 10, Filter = new AttachmentSearchFilter { OwnerId = taskId, ContentTypes = ["text/plain"] } },
+            new SearchRequest<AttachmentSearchFilter> { PageIndex = 1, PageSize = 10, Filter = new AttachmentSearchFilter { OwnerType = AttachmentOwnerType.TaskItem, OwnerId = taskId, ContentTypes = ["text/plain"] } },
             cancellationToken: TestContext.CancellationToken);
 
         var body = await response.Content.ReadAsStringAsync(TestContext.CancellationToken);

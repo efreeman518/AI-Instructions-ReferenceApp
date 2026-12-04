@@ -1,3 +1,5 @@
+using TaskFlow.Domain.Shared.Constants;
+
 namespace TaskFlow.Application.Models.Reads;
 
 /// <summary>
@@ -11,7 +13,7 @@ public record TaskMetadataDto
     /// <c>EF.Common.Contracts.PageSizeLimits</c> (package request 21): that type is the [1,100] range for
     /// paged list reads, and this snapshot is the documented way around it, not another page size.
     /// </summary>
-    public const int MetadataMax = 500;
+    public const int MetadataMax = DomainConstants.RULE_METADATA_MAX_PER_TENANT;
 
     public IReadOnlyList<CategoryDto> Categories { get; init; } = [];
     public IReadOnlyList<TagDto> Tags { get; init; } = [];

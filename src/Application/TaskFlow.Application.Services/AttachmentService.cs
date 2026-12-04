@@ -44,7 +44,8 @@ internal class AttachmentService(
     public async Task<PagedResponse<AttachmentDto>> SearchAsync(
         SearchRequest<AttachmentSearchFilter> request, bool includeTotal = false, CancellationToken ct = default)
     {
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, RequestTenantId, RequestRoles, "AttachmentSearch");
+        SearchScope.RequireAttachmentOwner(request.Filter);
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, RequestTenantId, RequestRoles, "AttachmentSearch");
         return await repoQuery.SearchAttachmentsAsync(request, includeTotal, ct);
     }
 

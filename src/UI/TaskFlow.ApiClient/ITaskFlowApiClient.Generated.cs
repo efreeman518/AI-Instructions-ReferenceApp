@@ -708,6 +708,7 @@ namespace TaskFlow.ApiClient
         Task RemoveTaskItemTagAsync(System.Guid id, System.Guid tagId, [Header("If-Match")] string if_Match, CancellationToken cancellationToken = default);
 
         /// <summary>Search Attachments with paging, filters, and sorts</summary>
+        /// <remarks>Requires filter.ownerType and filter.ownerId. The default order is ascending by ID.</remarks>
         /// <param name="includeTotal">includeTotal parameter</param>
         /// <param name="body">body parameter</param>
         /// <param name="cancellationToken">The cancellation token to cancel the request.</param>

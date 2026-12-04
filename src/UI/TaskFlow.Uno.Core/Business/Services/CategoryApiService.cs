@@ -13,6 +13,12 @@ public class CategoryApiService(
     public async Task<IReadOnlyList<CategoryModel>> SearchAsync(string? searchTerm = null,
         bool? isActive = null, Guid? parentCategoryId = null, CancellationToken ct = default)
     {
+        if (isActive == true && parentCategoryId is null && string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var metadata = await client.Api.TaskMetadata.GetAsync(ct);
+            return metadata?.Categories?.Select(MapToModel).ToList() ?? [];
+        }
+
         var response = await client.Api.Categories.Search.PostAsync(new()
         {
             Filter = new() { SearchTerm = searchTerm, IsActive = isActive, ParentCategoryId = parentCategoryId },

@@ -280,3 +280,9 @@ flowchart TD
 - [x] External dependency modes closed before local boot strategy.
 - [x] UI/API client needs closed before endpoint contract generation.
 - [x] Authoritative SQL store (D-003) closed before column-level encryption (D-019).
+
+### Tenant and owner scope for searches
+
+Comment and ChecklistItem searches require a TaskItemId. Attachment searches require an OwnerType and OwnerId. Each search selects one tenant and one owner before applying text and other filters, custom sorts, or totals. The default order is Id for comments and attachments and (SortOrder, Id) for checklist items. Each default order follows the equality keys in its tenant-first owner index.
+
+Categories and tags are capped independently at 500 rows per tenant, including inactive categories. The primary database counts up to that many rows before a new create, after the replay lookup. Concurrent creates can exceed the cap without locking. Further creates are refused until the count falls below the cap. The task metadata endpoint uses the same cap for pickers. Category searches default to (SortOrder, Name, Id) on a tenant-first index. Tag searches default to Name, which is unique within a tenant and served by the tenant/name index.

@@ -23,7 +23,8 @@ internal sealed class SearchCommentsHandler(
     public async Task<PagedResponse<CommentDto>> HandleAsync(SearchCommentsQuery query, CancellationToken ct = default)
     {
         var request = query.Request;
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "CommentSearch");
+        SearchScope.RequireTaskOwner(request.Filter?.TaskItemId);
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "CommentSearch");
         return await repoQuery.SearchCommentsAsync(request, query.IncludeTotal, ct);
     }
 }

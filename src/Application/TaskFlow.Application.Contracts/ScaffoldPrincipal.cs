@@ -21,8 +21,8 @@ public static class ScaffoldPrincipal
     public static IReadOnlyList<string> AllowedEnvironments { get; } = ["Development", "Testing", "Production"];
 
     /// <summary>
-    /// The claims of the fixed identity, as (type, value) pairs. The last five are the roles the shipped workflows assign
-    /// human tasks to: FlowEngine accepts a response to an assigned task only from its assignee.
+    /// The claims of the fixed identity, as (type, value) pairs. These include the assignee roles required to respond
+    /// to human tasks in the shipped workflows.
     /// </summary>
     public static IReadOnlyList<(string Type, string Value)> Claims { get; } =
     [

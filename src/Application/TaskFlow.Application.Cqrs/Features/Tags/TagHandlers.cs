@@ -27,7 +27,7 @@ internal sealed class SearchTagsHandler(
     public async Task<PagedResponse<TagDto>> HandleAsync(SearchTagsQuery query, CancellationToken ct = default)
     {
         var request = query.Request;
-        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "TagSearch");
+        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "TagSearch");
         return await repoQuery.SearchTagsAsync(request, query.IncludeTotal, ct);
     }
 }
@@ -61,7 +61,8 @@ internal sealed class CreateTagHandler(
     IRepositoryTrxn<Tag, TagId> repoTrxn,
     ITagRepositoryQuery repoQuery,
     ITenantBoundaryValidator tenantBoundaryValidator,
-    ITypedCache cache)
+    ITypedCache cache,
+    ITaskMetadataCapacityRepository metadataCapacity)
     : IRequestHandler<CreateTagCommand, Result<DefaultResponse<TagDto>>>
 {
     /// <summary>Handles create tag requests and returns the application result.</summary>
@@ -91,6 +92,8 @@ internal sealed class CreateTagHandler(
 
         var entityResult = dto.ToEntity(dto.TenantId);
         if (entityResult.IsFailure) return Result<DefaultResponse<TagDto>>.Failure(entityResult.ErrorMessage!);
+
+        await metadataCapacity.EnsureTagCapacityAsync(dto.TenantId, ct);
 
         var entity = entityResult.Value!;
         repoTrxn.Create(ref entity);

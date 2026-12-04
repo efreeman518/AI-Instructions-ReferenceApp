@@ -113,6 +113,35 @@ public sealed class FlowEngineWorkflowTests
         Assert.AreEqual("n-faulted", instance.CurrentNodeId, $"Expected fault-path routing. Error: {instance.Error?.Message}");
     }
 
+    [TestMethod]
+    public async Task TriageWorkflow_WhenPublishFails_RestoresThePriorityReturnedByGet()
+    {
+        var taskId = Guid.NewGuid();
+        var calls = new List<string>();
+        var priority = "Low";
+
+        using var provider = BuildProvider(
+            chatReply: """{"suggestedPriority":"High","confidence":0.9}""",
+            apiHandler: (request, _) =>
+            {
+                Assert.AreEqual($"/api/v1/task-items/{taskId}", request.Url);
+                calls.Add(request.Method);
+                if (request.Method == "GET")
+                    return Task.FromResult(OkResponse(priority));
+
+                Assert.AreEqual("PATCH", request.Method);
+                priority = request.Body!.Value.GetProperty("item").GetProperty("Priority").GetString()!;
+                calls.Add(priority);
+                return Task.FromResult(OkResponse());
+            },
+            messageOutcome: DecisionOutcome.Error);
+
+        await StartAsync(provider, "ai-task-triage", taskId);
+
+        Assert.AreEqual("Low", priority);
+        CollectionAssert.AreEqual(new[] { "GET", "PATCH", "High", "PATCH", "Low" }, calls);
+    }
+
     // ── ai-task-decomposer ──────────────────────────────────────────────────────
 
     [TestMethod]
@@ -205,7 +234,8 @@ public sealed class FlowEngineWorkflowTests
 
     private static ServiceProvider BuildProvider(
         string chatReply,
-        Func<ClientRequest, CancellationToken, Task<ClientResponse>> apiHandler)
+        Func<ClientRequest, CancellationToken, Task<ClientResponse>> apiHandler,
+        DecisionOutcome messageOutcome = DecisionOutcome.Match)
     {
         var services = new ServiceCollection();
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
@@ -219,7 +249,7 @@ public sealed class FlowEngineWorkflowTests
         // Stub the message connector - no Service Bus in unit tests.
         services.AddSingleton<IFlowClient>(new DelegatingMessageClient(
             "integration-events",
-            (_, _) => Task.FromResult(new MessageResult { Sent = true, Outcome = DecisionOutcome.Match })));
+            (_, _) => Task.FromResult(new MessageResult { Sent = messageOutcome == DecisionOutcome.Match, Outcome = messageOutcome })));
 
         // Stub the taskflow-api HTTP connector directly as IRequestResponseClient to avoid
         // any resilience-pipeline setup or HttpClient base-address wiring in unit tests.
@@ -259,11 +289,11 @@ public sealed class FlowEngineWorkflowTests
         return dict?.TryGetValue(key, out var el) == true ? el.GetString() : null;
     }
 
-    private static ClientResponse OkResponse() => new()
+    private static ClientResponse OkResponse(string priority = "Low") => new()
     {
         StatusCode = 200,
         Outcome = DecisionOutcome.Match,
-        Body = JsonSerializer.SerializeToElement(new { }),
+        Body = JsonSerializer.SerializeToElement(new { item = new { priority } }),
         Headers = new Dictionary<string, string>()
     };
 

@@ -167,7 +167,7 @@ public sealed class WildcardDeleteLandedCommitTests
         var repo = new CategoryRepositoryTrxn(db);
         return style == Service
             ? await new CategoryService(NullLogger<CategoryService>.Instance, RequestContext(), repo,
-                new CategoryRepositoryQuery(queryDb), Boundary, cache).DeleteAsync(categoryId, expectedVersion: null, ct)
+                new CategoryRepositoryQuery(queryDb), Boundary, cache, new TaskMetadataCapacityRepository(db)).DeleteAsync(categoryId, expectedVersion: null, ct)
             : await new DeleteCategoryHandler(NullLogger<DeleteCategoryHandler>.Instance, RequestContext(), repo, Boundary, cache)
                 .HandleAsync(new DeleteCategoryCommand(categoryId, ExpectedVersion: null), ct);
     }
