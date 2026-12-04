@@ -27,7 +27,7 @@ for (const path of ["/tasks", "/tasks/new"]) {
     let fail = true;
     await page.route("**/api/v1/task-metadata", (route) => fail
       ? route.fulfill({ status: 400, json: { title: "Categories are unavailable" } })
-      : route.fulfill({ json: { categories: [], tags: [] } }));
+      : route.fulfill({ json: { categories: [{ id: "loaded", name: "Loaded category", isActive: true }], tags: [] } }));
     await page.route("**/api/v1/task-items/search", (route) => route.fulfill({ json: { items: [], hasMore: false } }));
 
     await page.goto(path);
@@ -35,6 +35,8 @@ for (const path of ["/tasks", "/tasks/new"]) {
     await expect(alert).toBeVisible();
     fail = false;
     await alert.getByRole("button", { name: "Retry" }).click();
-    await expect(alert).toHaveCount(0);
+    await page.getByRole("combobox", { name: /^Category/ })
+      .or(page.getByRole("combobox").filter({ hasText: "All categories" })).click();
+    await expect(page.getByRole("option", { name: "Loaded category" })).toBeVisible();
   });
 }
