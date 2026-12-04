@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "label": "AI Task Triage + Critical Approval Saga",
   "status": "Active",
-  "intent": "Classify a newly created TaskItem via AI; route Critical priority through a 2-of-3 human quorum with saga compensation on reject.",
+  "intent": "Classify a newly created TaskItem via AI; route Critical priority through a human approval with saga compensation on reject.",
   "enableCompensation": true,
   "globalOnFailureNodeId": "n-faulted",
   "entryNodeId": "n-classify",
@@ -31,23 +31,23 @@
       "id": "n-priority-switch",
       "type": "decision",
       "label": "Route by suggested priority",
-      "intent": "Critical suggestions require quorum approval; everything else applies directly.",
+      "intent": "Critical suggestions require human approval; everything else applies directly.",
       "config": { "target": "$.context.triage.suggestedPriority" },
       "edges": [
-        { "label": "Critical", "on": ["Match"], "when": "Context[\"triage\"][\"suggestedPriority\"].ToString() == \"Critical\"", "nextNodeId": "n-quorum-approval" },
+        { "label": "Critical", "on": ["Match"], "when": "Context[\"triage\"][\"suggestedPriority\"].ToString() == \"Critical\"", "nextNodeId": "n-critical-approval" },
         { "label": "Default",  "on": ["Match"], "nextNodeId": "n-apply-priority" }
       ]
     },
-    "n-quorum-approval": {
-      "id": "n-quorum-approval",
+    "n-critical-approval": {
+      "id": "n-critical-approval",
       "type": "human",
-      "label": "Critical priority quorum",
-      "intent": "Require approval from 2 of 3 reviewers within 24h; escalate to finance-team on timeout.",
+      "label": "Critical priority approval",
+      "intent": "Require approval from a reviewer within 24h; escalate to triage-escalation after 12h.",
       "config": {
         "title": "Approve Critical priority for task {{$.params.taskId}}",
         "assignedTo": "role:triage-reviewer",
         "channel": "Internal",
-        "quorum": 2,
+        "quorum": 1,
         "formSchema": "{\"properties\":{\"decision\":{\"type\":\"string\",\"enum\":[\"approved\",\"rejected\"]},\"notes\":{\"type\":\"string\"}},\"required\":[\"decision\"]}",
         "visibleContext": ["$.params", "$.context.triage"],
         "dueIn": "P1D",
@@ -97,14 +97,14 @@
       "id": "n-compensate-reject",
       "type": "integration",
       "label": "Compensation: post rejection comment",
-      "intent": "On quorum rejection, post a comment explaining why the priority was not elevated.",
+      "intent": "On rejection, post a comment explaining why the priority was not elevated.",
       "retryPolicy": { "maxAttempts": 3, "backoff": "Exponential" },
       "config": {
         "clientRef": "taskflow-api",
         "method": "POST",
         "idempotencyKeyHeader": "Idempotency-Key",
         "path": "/api/v1/task-items/{{$.params.taskId}}/comments",
-        "body": { "item": { "Body": "Critical-priority elevation rejected by quorum reviewers." } },
+        "body": { "item": { "Body": "Critical-priority elevation rejected by the reviewer." } },
         "idempotencyKey": "$.params.taskId + '-reject-comment'"
       },
       "edges": [
