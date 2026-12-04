@@ -48,7 +48,7 @@ internal class TagService(
     public async Task<PagedResponse<TagDto>> SearchAsync(
         SearchRequest<TagSearchFilter> request, bool includeTotal = false, CancellationToken ct = default)
     {
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, RequestTenantId, RequestRoles, "TagSearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, RequestTenantId, RequestRoles, "TagSearch");
         return await repoQuery.SearchTagsAsync(request, includeTotal, ct);
     }
 

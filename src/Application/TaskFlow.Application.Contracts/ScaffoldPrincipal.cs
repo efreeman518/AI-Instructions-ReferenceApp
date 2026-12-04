@@ -34,9 +34,7 @@ public static class ScaffoldPrincipal
         (ClaimTypes.Role, AppConstants.ROLE_TENANT_ADMIN),
         (ClaimTypes.Role, AppConstants.ROLE_TENANT_MEMBER),
         (ClaimTypes.Role, "triage-reviewer"),
-        (ClaimTypes.Role, "triage-escalation"),
         (ClaimTypes.Role, "task-owner"),
-        (ClaimTypes.Role, "compliance-officer"),
-        (ClaimTypes.Role, "compliance-lead")
+        (ClaimTypes.Role, "compliance-officer")
     ];
 }

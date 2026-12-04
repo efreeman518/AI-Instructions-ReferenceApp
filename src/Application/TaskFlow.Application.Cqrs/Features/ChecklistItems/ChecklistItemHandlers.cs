@@ -24,7 +24,7 @@ internal sealed class SearchChecklistItemsHandler(
     {
         var request = query.Request;
         SearchScope.RequireTaskOwner(request.Filter?.TaskItemId);
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "ChecklistItemSearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "ChecklistItemSearch");
         return await repoQuery.SearchChecklistItemsAsync(request, query.IncludeTotal, ct);
     }
 }

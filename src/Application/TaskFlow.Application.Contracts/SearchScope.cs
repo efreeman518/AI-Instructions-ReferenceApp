@@ -1,4 +1,3 @@
-using EF.Tenancy;
 using TaskFlow.Application.Models;
 
 namespace TaskFlow.Application.Contracts;
@@ -25,16 +24,6 @@ public static class SearchScope
 
         if (filter.OwnerType is not { } ownerType || !Enum.IsDefined(ownerType))
             throw new InvalidRequestException("The search filter requires a valid OwnerType.");
-    }
-
-    /// <summary>Applies the request tenant boundary and defaults an unfiltered search to the caller's tenant.</summary>
-    public static TFilter ApplyTenantBoundary<TFilter>(ITenantBoundaryValidator validator, TFilter? filter,
-        Guid? callerTenantId, IReadOnlyCollection<string> callerRoles, string operation)
-        where TFilter : DefaultSearchFilter, new()
-    {
-        var scopedFilter = validator.EnforceTenantFilter(filter, callerTenantId, callerRoles, operation) ?? new TFilter();
-        scopedFilter.TenantId ??= callerTenantId;
-        return scopedFilter;
     }
 
     /// <summary>Resolves the search tenant after the request tenant boundary has been enforced.</summary>

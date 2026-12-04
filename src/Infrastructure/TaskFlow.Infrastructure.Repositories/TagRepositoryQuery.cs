@@ -27,11 +27,11 @@ public class TagRepositoryQuery(TaskFlowDbContextQuery db)
     }
 
     /// <inheritdoc />
-    // Metadata list for pickers, hard-capped for the same reason as the category list.
-    public async Task<IReadOnlyList<TagDto>> GetTagsAsync(int max, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<TagDto>> GetTagsAsync(Guid tenantId, int max, CancellationToken ct = default) =>
         await DB.Set<Tag>()
             .AsNoTracking()
-            .OrderBy(t => t.Name).ThenBy(t => t.Id)
+            .Where(t => t.TenantId == TenantId.From(tenantId))
+            .OrderBy(t => t.Name)
             .Take(max)
             .Select(TagMapper.Projection)
             .ToListAsync(ct)

@@ -132,7 +132,9 @@ function TaskEditorContent({ initialTask, isCreate, routeId }: TaskEditorContent
     },
   })
 
-  const categories = metadataQuery.data?.categories ?? []
+  const categories = (metadataQuery.data?.categories ?? []).filter(
+    (category) => category.isActive || category.id === form.categoryId,
+  )
   const selectedCategory = categories.find((category) => category.id === form.categoryId)
   const checklist = form.checklistItems ?? []
   const comments = form.comments ?? []
@@ -351,12 +353,18 @@ function TaskEditorContent({ initialTask, isCreate, routeId }: TaskEditorContent
                     value={dueDate}
                   />
                   <TextField
+                    disabled={metadataQuery.isPending}
                     label="Category"
                     onChange={(event) => setField('categoryId', event.target.value || null)}
                     select
                     value={form.categoryId ?? ''}
                   >
                     <MenuItem value="">None</MenuItem>
+                    {form.categoryId && !selectedCategory && (
+                      <MenuItem disabled value={form.categoryId}>
+                        {metadataQuery.isPending ? 'Loading category' : 'Category unavailable'}
+                      </MenuItem>
+                    )}
                     {categories.map((category) => (
                       <MenuItem key={category.id ?? category.name} value={category.id ?? ''}>
                         {category.name}

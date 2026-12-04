@@ -27,7 +27,7 @@ internal sealed class SearchTagsHandler(
     public async Task<PagedResponse<TagDto>> HandleAsync(SearchTagsQuery query, CancellationToken ct = default)
     {
         var request = query.Request;
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "TagSearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "TagSearch");
         return await repoQuery.SearchTagsAsync(request, query.IncludeTotal, ct);
     }
 }

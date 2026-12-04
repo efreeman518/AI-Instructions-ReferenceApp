@@ -50,14 +50,6 @@ public class AttachmentEndpointTests
     private static HttpClient CreateClient(string style) => _fixture.CreateClient(style);
 
     /// <summary>Creates parent task item used by the surrounding test cases.</summary>
-    private async Task<Guid> CreateParentTaskItem(HttpClient client)
-    {
-        var dto = new TaskItemDto { Title = "ParentForAttachment", Priority = Priority.Medium };
-        var response = await client.PostAsJsonAsync("/api/v1/task-items", new DefaultRequest<TaskItemDto> { Item = dto }, cancellationToken: TestContext.CancellationToken);
-        var created = (await response.Content.ReadFromJsonAsync<DefaultResponse<TaskItemDto>>(_jsonOptions, TestContext.CancellationToken))!.Item;
-        return created!.Id!.Value;
-    }
-
     /// <summary>Verifies that given valid payload, when post attachment, then returns 201.</summary>
     [TestCategory("Endpoint")]
     [DataRow(EndpointStyles.Service)]
@@ -67,7 +59,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var dto = new AttachmentDto
         {
             FileName = "test.pdf",
@@ -95,7 +87,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var dto = new AttachmentDto
         {
             FileName = "get-test.docx",
@@ -140,7 +132,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var dto = new AttachmentDto
         {
             FileName = "before.png",
@@ -194,7 +186,7 @@ public class AttachmentEndpointTests
         EndpointStyles.SkipWhenStyleForced();
         using var uploadFactory = UploadFactory(style, new InMemoryBlobStorageRepository());
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         using var upload = await UploadAsync(client, taskId, "evidence.txt");
         Assert.AreEqual(HttpStatusCode.Created, upload.StatusCode);
         var created = (await upload.Content.ReadFromJsonAsync<DefaultResponse<AttachmentDto>>(_jsonOptions, TestContext.CancellationToken))!.Item!;
@@ -203,7 +195,7 @@ public class AttachmentEndpointTests
             "contentType" => created with { ContentType = "application/pdf" },
             "fileSizeBytes" => created with { FileSizeBytes = created.FileSizeBytes + 1 },
             "storageUri" => created with { StorageUri = "https://storage.example.com/elsewhere.txt" },
-            "ownerId" => created with { OwnerId = await CreateParentTaskItem(client) },
+            "ownerId" => created with { OwnerId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium) },
             "ownerType" => created with { OwnerType = AttachmentOwnerType.Comment },
             _ => throw new ArgumentOutOfRangeException(nameof(field), field, null)
         };
@@ -222,14 +214,14 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var createResponse = await client.PostAsJsonAsync("/api/v1/attachments", new DefaultRequest<AttachmentDto>
         {
             Item = new AttachmentDto { FileName = "meta.txt", ContentType = "text/plain", FileSizeBytes = 8, StorageUri = "https://storage.example.com/meta.txt", OwnerType = AttachmentOwnerType.TaskItem, OwnerId = taskId }
         }, cancellationToken: TestContext.CancellationToken);
         var created = (await createResponse.Content.ReadFromJsonAsync<DefaultResponse<AttachmentDto>>(_jsonOptions, TestContext.CancellationToken))!.Item!;
 
-        await AssertPutRefusedAndRowUnchangedAsync(client, created, created with { OwnerId = await CreateParentTaskItem(client) }, OwnerChangeError);
+        await AssertPutRefusedAndRowUnchangedAsync(client, created, created with { OwnerId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium) }, OwnerChangeError);
     }
 
     private const string OwnerChangeError = "The owner of an attachment cannot change.";
@@ -256,7 +248,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var dto = new AttachmentDto
         {
             FileName = "todelete.txt",
@@ -294,7 +286,7 @@ public class AttachmentEndpointTests
             });
         });
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
 
         using var content = new MultipartFormDataContent();
         var fileBytes = "Hello, blob!"u8.ToArray();
@@ -331,7 +323,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var callerId = Guid.CreateVersion7();
         using var first = await UploadAsync(client, taskId, "evidence.txt", callerId);
         Assert.AreEqual(HttpStatusCode.Created, first.StatusCode, await first.Content.ReadAsStringAsync(TestContext.CancellationToken));
@@ -357,7 +349,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
 
         using var response = await UploadAsync(client, taskId, fileName);
 
@@ -388,7 +380,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
 
         using var response = await UploadAsync(client, taskId, fileName);
 
@@ -405,7 +397,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var dto = new AttachmentDto
         {
             FileName = "before.txt",
@@ -440,7 +432,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         using var upload = await UploadAsync(client, taskId, "original.txt");
         Assert.AreEqual(HttpStatusCode.Created, upload.StatusCode);
         var created = (await upload.Content.ReadFromJsonAsync<DefaultResponse<AttachmentDto>>(_jsonOptions, TestContext.CancellationToken))!.Item!;
@@ -480,7 +472,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         using var upload = await UploadAsync(client, taskId, "evidence.txt");
         var created = (await upload.Content.ReadFromJsonAsync<DefaultResponse<AttachmentDto>>(_jsonOptions, TestContext.CancellationToken))!.Item!;
         var storedKey = (await blobs.ListAsync(AttachmentBlobs.ContainerName, cancellationToken: TestContext.CancellationToken)).Items.Single().Name;
@@ -510,7 +502,7 @@ public class AttachmentEndpointTests
         EndpointStyles.SkipWhenStyleForced();
         using var uploadFactory = UploadFactory(style, new InMemoryBlobStorageRepository());
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var createResponse = await client.PostAsJsonAsync("/api/v1/attachments", new DefaultRequest<AttachmentDto>
         {
             Item = new AttachmentDto { FileName = "meta.txt", ContentType = "text/plain", FileSizeBytes = 8, StorageUri = "https://storage.example.com/meta.txt", OwnerType = AttachmentOwnerType.TaskItem, OwnerId = taskId }
@@ -561,7 +553,7 @@ public class AttachmentEndpointTests
     {
         EndpointStyles.SkipWhenStyleForced();
         using var client = CreateClient(style);
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         foreach (var (name, type) in new[] { ("a.txt", "text/plain; charset=utf-8"), ("b.pdf", "application/pdf") })
         {
             var created = await client.PostAsJsonAsync("/api/v1/attachments", new DefaultRequest<AttachmentDto>
@@ -596,7 +588,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var callerId = Guid.CreateVersion7();
         var create = await client.PostAsJsonAsync("/api/v1/attachments", new DefaultRequest<AttachmentDto>
         {
@@ -626,7 +618,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var callerId = Guid.CreateVersion7();
         using var first = await UploadAsync(client, taskId, "evidence.txt", callerId);
         Assert.AreEqual(HttpStatusCode.Created, first.StatusCode, await first.Content.ReadAsStringAsync(TestContext.CancellationToken));
@@ -652,7 +644,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository();
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
         var callerId = Guid.CreateVersion7();
 
         for (var round = 1; round <= 2; round++)
@@ -685,7 +677,7 @@ public class AttachmentEndpointTests
         var blobs = new InMemoryBlobStorageRepository { FailUploads = true };
         using var uploadFactory = UploadFactory(style, blobs);
         using var client = uploadFactory.CreateClient();
-        var taskId = await CreateParentTaskItem(client);
+        var taskId = await EndpointTasks.CreateAsync(client, "ParentForAttachment", TestContext.CancellationToken, Priority.Medium);
 
         using var upload = await UploadAsync(client, taskId, "evidence.txt");
 

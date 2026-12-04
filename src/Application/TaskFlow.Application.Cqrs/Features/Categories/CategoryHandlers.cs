@@ -28,7 +28,7 @@ internal sealed class SearchCategoriesHandler(
     public async Task<PagedResponse<CategoryDto>> HandleAsync(SearchCategoriesQuery query, CancellationToken ct = default)
     {
         var request = query.Request;
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "CategorySearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "CategorySearch");
         return await repoQuery.SearchCategoriesAsync(request, query.IncludeTotal, ct);
     }
 }

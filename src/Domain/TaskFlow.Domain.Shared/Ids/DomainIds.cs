@@ -78,7 +78,7 @@ public readonly record struct ChecklistItemId(Guid Value) : IDomainId<ChecklistI
     public int CompareTo(ChecklistItemId other) => Value.CompareTo(other.Value);
 }
 
-/// <summary>Identifies a attachment and supports ordering by its underlying identifier.</summary>
+/// <summary>Identifies an attachment and supports ordering by its underlying identifier.</summary>
 public readonly record struct AttachmentId(Guid Value) : IDomainId<AttachmentId>, IComparable<AttachmentId>
 {
     public static AttachmentId From(Guid value) => new(value);

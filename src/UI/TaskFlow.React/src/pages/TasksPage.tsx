@@ -137,7 +137,9 @@ export function TasksPage() {
     updateMutation.mutate({ ...task, status: nextStatus })
   }
 
-  const categories = metadataQuery.data?.categories ?? []
+  const categories = (metadataQuery.data?.categories ?? []).filter(
+    (category) => category.isActive || category.id === draftFilters.categoryId,
+  )
   const tasks = tasksQuery.data?.pages.flatMap((page) => page.items) ?? []
 
   return (

@@ -31,7 +31,7 @@ internal sealed class SearchAttachmentsHandler(
     {
         var request = query.Request;
         SearchScope.RequireAttachmentOwner(request.Filter);
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, requestContext.TenantId, requestContext.Roles, "AttachmentSearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, requestContext.TenantId, requestContext.Roles, "AttachmentSearch");
         return await repoQuery.SearchAttachmentsAsync(request, query.IncludeTotal, ct);
     }
 }

@@ -4,9 +4,11 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using TaskFlow.Application.Contracts;
 using TaskFlow.Application.Models;
 using TaskFlow.Domain.Shared.Constants;
 using TaskFlow.Infrastructure.Data;
+using TaskFlow.Infrastructure.Repositories;
 using Test.Support;
 using Test.Support.Builders;
 
@@ -82,7 +84,7 @@ public sealed class ScopedSearchEndpointTests
     public async Task MetadataAtCapacityRejectsNewCreatesButAcceptsReplay(string style, string route)
     {
         EndpointStyles.SkipWhenStyleForced();
-        await using var factory = new CustomApiFactory(style);
+        await using var factory = new CustomApiFactory(style, allTenantRequests: true);
         using var client = factory.CreateClient();
         var ct = TestContext.CancellationToken;
         const int cap = DomainConstants.RULE_METADATA_MAX_PER_TENANT;
@@ -121,14 +123,105 @@ public sealed class ScopedSearchEndpointTests
         Assert.AreEqual(id, (await replay.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("item").GetProperty("id").GetGuid());
     }
 
+    [TestMethod]
+    [DataRow("comments")]
+    [DataRow("checklist-items")]
+    [DataRow("attachments")]
+    [DataRow("categories")]
+    [DataRow("tags")]
+    public async Task SearchWithExplicitTenantFiltersAnAllTenantsContext(string route)
+    {
+        await using var factory = new CustomApiFactory(allTenantRequests: true);
+        using var client = factory.CreateClient();
+        var ct = TestContext.CancellationToken;
+        var tenantId = TestConstants.TenantId;
+        var foreignTenantId = Guid.CreateVersion7();
+        var ownerId = Guid.CreateVersion7();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<TaskFlowDbContextTrxn>();
+            Assert.IsTrue(scope.ServiceProvider.GetRequiredService<TaskFlowDbContextQuery>().AllTenants);
+
+            // Both tenants match the non-tenant predicates, so relying on the disabled query filter leaks a row.
+            foreach (var tenant in new[] { tenantId, foreignTenantId })
+            {
+                switch (route)
+                {
+                    case "comments":
+                        db.Comments.Add(new CommentBuilder().WithTenantId(tenant).WithTaskItemId(ownerId).Build());
+                        break;
+                    case "checklist-items":
+                        db.ChecklistItems.Add(new ChecklistItemBuilder().WithTenantId(tenant).WithTaskItemId(ownerId).Build());
+                        break;
+                    case "attachments":
+                        db.Attachments.Add(new AttachmentBuilder().WithTenantId(tenant).WithOwnerId(ownerId).Build());
+                        break;
+                    case "categories":
+                        db.Categories.Add(new CategoryBuilder().WithTenantId(tenant).Build());
+                        break;
+                    case "tags":
+                        db.Tags.Add(new TagBuilder().WithTenantId(tenant).Build());
+                        break;
+                }
+            }
+
+            await db.SaveChangesAsync(OptimisticConcurrencyWinner.Throw, cancellationToken: ct);
+        }
+
+        object filter = route switch
+        {
+            "comments" or "checklist-items" => new { tenantId, taskItemId = ownerId },
+            "attachments" => new { tenantId, ownerType = "TaskItem", ownerId },
+            _ => new { tenantId }
+        };
+
+        using var response = await client.PostAsJsonAsync($"/api/v1/{route}/search?includeTotal=true",
+            new { filter, pageIndex = 1, pageSize = 10 }, ct);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(ct));
+
+        var page = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.AreEqual(1, page.GetProperty("total").GetInt32());
+        Assert.AreEqual(tenantId, page.GetProperty("data").EnumerateArray().Single().GetProperty("tenantId").GetGuid());
+    }
+
+    [TestMethod]
+    public async Task SearchWithoutTenantRefusesAnAllTenantsContext()
+    {
+        await using var factory = new CustomApiFactory();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<TaskFlowDbContextQuery>();
+        Assert.IsTrue(db.AllTenants);
+        Assert.IsNull(db.TenantId);
+
+        var repository = new CategoryRepositoryQuery(db);
+        var error = await Assert.ThrowsExactlyAsync<InvalidRequestException>(() =>
+            repository.SearchCategoriesAsync(new SearchRequest<CategorySearchFilter> { PageSize = 10 },
+                ct: TestContext.CancellationToken));
+
+        StringAssert.Contains(error.Message, "requires a tenant");
+    }
+
+    [TestMethod]
+    [DataRow(EndpointStyles.Service, "categories")]
+    [DataRow(EndpointStyles.Cqrs, "categories")]
+    [DataRow(EndpointStyles.Service, "tags")]
+    [DataRow(EndpointStyles.Cqrs, "tags")]
+    public async Task MetadataSearchUsesRequestTenantWithNullFilter(string style, string route)
+    {
+        EndpointStyles.SkipWhenStyleForced();
+        using var client = _fixture.CreateClient(style);
+        var ct = TestContext.CancellationToken;
+
+        using var response = await client.PostAsJsonAsync($"/api/v1/{route}/search",
+            new { filter = (object?)null, pageIndex = 1, pageSize = 10 }, ct);
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync(ct));
+    }
+
     private async Task<Guid> AddTaskWithChildAsync(HttpClient client, string route, string text)
     {
         var ct = TestContext.CancellationToken;
-        using var task = await client.PostAsJsonAsync("/api/v1/task-items",
-            new DefaultRequest<TaskItemDto> { Item = new() { Title = text + " task" } }, ct);
-        Assert.AreEqual(HttpStatusCode.Created, task.StatusCode);
-        var document = await task.Content.ReadFromJsonAsync<JsonElement>(ct);
-        var taskId = document.GetProperty("item").GetProperty("id").GetGuid();
+        var taskId = await EndpointTasks.CreateAsync(client, text + " task", ct);
         await AddChildAsync(client, route, taskId, text);
         return taskId;
     }

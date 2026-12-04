@@ -133,7 +133,8 @@ public static class RegisterApiServices
     /// UnauthorizedAccess, Timeout and cancellation):
     /// <list type="bullet">
     /// <item>A policy-free save's DbUpdateConcurrencyException is a lost update: 412 / FailedPrecondition.</item>
-    /// <item>Caller input TaskFlow rejects: <see cref="InvalidRequestException"/> (page size out of range) and the
+    /// <item>Caller input TaskFlow rejects: <see cref="InvalidRequestException"/> (page size out of range,
+    /// missing or invalid search owner, missing search tenant, or tenant category or tag capacity reached) and the
     /// cursor codec's <see cref="InvalidCursorException"/> (tampered, foreign-tenant, other-sort-mode or stale-schema
     /// cursor and continuation tokens): 400 / InvalidArgument. EF.Common's ValidationException is already
     /// Validation, and BadHttpRequestException keeps its own status.</item>

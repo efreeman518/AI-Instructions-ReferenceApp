@@ -300,7 +300,7 @@ public class MockHttpMessageHandler : HttpMessageHandler
 
     private HttpResponseMessage TaskMetadata() => JsonResponse(new TaskMetadataDto
     {
-        Categories = _categories.Where(category => category.IsActive == true)
+        Categories = _categories
             .OrderBy(category => category.SortOrder).ThenBy(category => category.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(category => category.Id).ToList(),
         Tags = _tags.OrderBy(tag => tag.Name, StringComparer.OrdinalIgnoreCase).ToList(),

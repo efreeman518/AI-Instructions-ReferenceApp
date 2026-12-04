@@ -3,8 +3,8 @@ using TaskFlow.Domain.Shared.Constants;
 namespace TaskFlow.Application.Models.Reads;
 
 /// <summary>
-/// Full category and tag lists for pickers, capped at <see cref="MetadataMax"/>. Clients use this
-/// instead of a search with an oversized page size, which the [1,100] clamp now rejects.
+/// Tenant categories and tags for management views and pickers, capped at <see cref="MetadataMax"/> per list.
+/// Includes inactive categories so clients can display existing assignments and filter available choices.
 /// </summary>
 public record TaskMetadataDto
 {

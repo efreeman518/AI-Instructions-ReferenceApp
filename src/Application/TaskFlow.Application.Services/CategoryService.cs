@@ -49,7 +49,7 @@ internal class CategoryService(
     public async Task<PagedResponse<CategoryDto>> SearchAsync(
         SearchRequest<CategorySearchFilter> request, bool includeTotal = false, CancellationToken ct = default)
     {
-        request.Filter = SearchScope.ApplyTenantBoundary(tenantBoundaryValidator, request.Filter, RequestTenantId, RequestRoles, "CategorySearch");
+        request.Filter = tenantBoundaryValidator.EnforceTenantFilter(request.Filter, RequestTenantId, RequestRoles, "CategorySearch");
         return await repoQuery.SearchCategoriesAsync(request, includeTotal, ct);
     }
 

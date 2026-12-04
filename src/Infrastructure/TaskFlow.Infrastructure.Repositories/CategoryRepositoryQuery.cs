@@ -36,12 +36,10 @@ public class CategoryRepositoryQuery(TaskFlowDbContextQuery db)
     }
 
     /// <inheritdoc />
-    // Metadata list for pickers: active categories only, hard-capped so a tenant with a runaway
-    // category tree cannot turn /task-metadata into an unbounded read.
-    public async Task<IReadOnlyList<CategoryDto>> GetActiveCategoriesAsync(int max, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync(Guid tenantId, int max, CancellationToken ct = default) =>
         await DB.Set<Category>()
             .AsNoTracking()
-            .Where(c => c.IsActive)
+            .Where(c => c.TenantId == TenantId.From(tenantId))
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name).ThenBy(c => c.Id)
             .Take(max)
             .Select(CategoryMapper.Projection)
