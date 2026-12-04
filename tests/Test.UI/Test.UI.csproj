@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
+    <!-- These tests exercise the MVUX models and never start an Uno host, so the Uno reference assemblies suffice. -->
+    <UnoDisableUNOB0025Validation>true</UnoDisableUNOB0025Validation>
   </PropertyGroup>
 
   <ItemGroup>
