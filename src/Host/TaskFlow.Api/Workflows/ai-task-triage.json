@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "label": "AI Task Triage + Critical Approval Saga",
   "status": "Active",
-  "intent": "Classify a newly created TaskItem via AI; route Critical priority through a human approval with saga compensation on reject.",
+  "intent": "Classify a newly created TaskItem via AI; route Critical priority through a human approval; a rejection posts a comment and leaves the priority unchanged.",
   "enableCompensation": true,
   "globalOnFailureNodeId": "n-faulted",
   "entryNodeId": "n-classify",
@@ -42,7 +42,7 @@
       "id": "n-critical-approval",
       "type": "human",
       "label": "Critical priority approval",
-      "intent": "Require approval from a reviewer within 24h; escalate to triage-escalation after 12h.",
+      "intent": "Require approval from a reviewer within 24h.",
       "config": {
         "title": "Approve Critical priority for task {{$.params.taskId}}",
         "assignedTo": "role:triage-reviewer",

@@ -22,7 +22,7 @@ public static class ScaffoldPrincipal
 
     /// <summary>
     /// The claims of the fixed identity, as (type, value) pairs. The last five are the roles the shipped workflows assign
-    /// human tasks to: FlowEngine accepts a response only from a caller the task is assigned to.
+    /// human tasks to: FlowEngine accepts a response to an assigned task only from its assignee.
     /// </summary>
     public static IReadOnlyList<(string Type, string Value)> Claims { get; } =
     [
