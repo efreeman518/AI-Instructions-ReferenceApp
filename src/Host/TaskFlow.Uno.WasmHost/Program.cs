@@ -99,16 +99,14 @@ if (File.Exists(endpointsManifestPath))
     // competing endpoint: route selection prefers the manifest's literal route over any parameterized one.
     app.Use(async (context, next) =>
     {
-        var segments = context.Request.Path.Value?.Split('/');
-        if (segments is not ["", var package, "uno-config.js"]
-            || !package.StartsWith("package_", StringComparison.Ordinal)
+        if (context.Request.Path != "/uno-config.js"
             || !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
         {
             await next(context);
             return;
         }
 
-        var file = webRootFileProvider.GetFileInfo($"{package}/uno-config.js");
+        var file = webRootFileProvider.GetFileInfo("uno-config.js");
         if (!file.Exists)
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
