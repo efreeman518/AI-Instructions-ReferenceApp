@@ -1,4 +1,5 @@
 using Android.Runtime;
+using Uno.UI.Hosting;
 
 namespace TaskFlow.Uno.Droid;
 
@@ -9,11 +10,18 @@ namespace TaskFlow.Uno.Droid;
     HardwareAccelerated = true,
     Theme = "@style/AppTheme"
 )]
-public class Application : Microsoft.UI.Xaml.NativeApplication
+public class Application : global::Uno.UI.Runtime.Android.NativeApplication
 {
     /// <summary>Initializes application with required dependencies and default state.</summary>
     public Application(IntPtr javaReference, JniHandleOwnership transfer)
-        : base(() => new App(), javaReference, transfer)
+        : base(javaReference, transfer)
     {
     }
+
+    /// <summary>Builds the Uno host that runs the application on Android.</summary>
+    protected override UnoPlatformHost CreateHost() =>
+        UnoPlatformHostBuilder.Create()
+            .App(() => new App())
+            .UseAndroid()
+            .Build();
 }

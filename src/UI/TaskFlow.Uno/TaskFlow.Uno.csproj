@@ -1,4 +1,4 @@
-<Project Sdk="Uno.Sdk/6.7.49">
+<Project Sdk="Uno.Sdk/7.0.22">
 
   <PropertyGroup>
     <!-- Clear singular TargetFramework inherited from Directory.Build.props -->
@@ -38,8 +38,6 @@
       Serialization;
       Localization;
       Navigation;
-      Skia;
-      SkiaRenderer;
       ThemeService;
     </UnoFeatures>
 

@@ -184,9 +184,9 @@
     <!-- Reflection-based AddRefitClient (moved out of Refit.HttpClientFactory in 17.0.0): the attachment upload client sends a StreamPart, which the source generator cannot build (RF006). -->
     <PackageVersion Include="Refit.HttpClientFactory.Reflection" Version="17.1.0" />
     <PackageVersion Include="Microsoft.Kiota.Abstractions" Version="2.2.0" />
-    <PackageVersion Include="Uno.Extensions.Navigation" Version="7.4.1" />
-    <PackageVersion Include="Uno.Extensions.Navigation.WinUI" Version="7.4.1" />
-    <PackageVersion Include="Uno.Extensions.Reactive" Version="7.4.1" />
+    <PackageVersion Include="Uno.Extensions.Navigation" Version="8.0.1" />
+    <PackageVersion Include="Uno.Extensions.Navigation.WinUI" Version="8.0.1" />
+    <PackageVersion Include="Uno.Extensions.Reactive" Version="8.0.1" />
   </ItemGroup>
   <ItemGroup Label="Security transitive overrides">
     <!-- Not a transitive-override exception: first-class direct dependency since D-048, Infrastructure.Caching
