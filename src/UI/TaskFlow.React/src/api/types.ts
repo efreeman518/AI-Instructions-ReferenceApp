@@ -936,6 +936,7 @@ export interface components {
             pageIndex?: number | string;
             /** Format: int32 */
             total?: number | string;
+            totalIsLowerBound?: boolean;
             data?: components["schemas"]["AttachmentDto"][];
         };
         PagedResponseOfCategoryDto: {
@@ -945,6 +946,7 @@ export interface components {
             pageIndex?: number | string;
             /** Format: int32 */
             total?: number | string;
+            totalIsLowerBound?: boolean;
             data?: components["schemas"]["CategoryDto"][];
         };
         PagedResponseOfChecklistItemDto: {
@@ -954,6 +956,7 @@ export interface components {
             pageIndex?: number | string;
             /** Format: int32 */
             total?: number | string;
+            totalIsLowerBound?: boolean;
             data?: components["schemas"]["ChecklistItemDto"][];
         };
         PagedResponseOfCommentDto: {
@@ -963,6 +966,7 @@ export interface components {
             pageIndex?: number | string;
             /** Format: int32 */
             total?: number | string;
+            totalIsLowerBound?: boolean;
             data?: components["schemas"]["CommentDto"][];
         };
         PagedResponseOfTagDto: {
@@ -972,6 +976,7 @@ export interface components {
             pageIndex?: number | string;
             /** Format: int32 */
             total?: number | string;
+            totalIsLowerBound?: boolean;
             data?: components["schemas"]["TagDto"][];
         };
         /** @enum {unknown} */
