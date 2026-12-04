@@ -318,11 +318,12 @@ public class WorkflowDefinitionValidityTests
         using var document = JsonDocument.Parse(ReadWorkflowFile("ai-task-triage.json"));
         var nodes = document.RootElement.GetProperty("nodes");
 
-        foreach (var nodeId in new[] { "n-apply-priority", "n-revert-priority" })
+        // The revert names the version the apply wrote, so it never overwrites a later edit.
+        foreach (var (nodeId, ifMatch) in new[] { ("n-apply-priority", "*"), ("n-revert-priority", "\"{{$.context.appliedVersion}}\"") })
         {
             var config = nodes.GetProperty(nodeId).GetProperty("config");
             Assert.IsTrue(config.TryGetProperty("headers", out var headers), $"{nodeId} is missing the headers config key.");
-            Assert.AreEqual("*", headers.GetProperty("If-Match").GetString());
+            Assert.AreEqual(ifMatch, headers.GetProperty("If-Match").GetString());
         }
     }
 
@@ -351,6 +352,7 @@ public class WorkflowDefinitionValidityTests
         Assert.AreEqual(applyConfig.GetProperty("path").GetString(), revertConfig.GetProperty("path").GetString());
         Assert.AreEqual("$.item.priority", readConfig.GetProperty("responseMapping").GetProperty("originalPriority").GetString());
         Assert.IsTrue(nodes.GetProperty(applyId).GetProperty("contextRequirements").TryGetProperty("originalPriority", out _));
+        Assert.AreEqual("$.item.version", applyConfig.GetProperty("responseMapping").GetProperty("appliedVersion").GetString());
         Assert.AreEqual("$.context.originalPriority",
             revertConfig.GetProperty("body").GetProperty("item").GetProperty("Priority").GetString());
     }

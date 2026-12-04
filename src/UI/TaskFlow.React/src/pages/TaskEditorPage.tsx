@@ -371,6 +371,9 @@ function TaskEditorContent({ initialTask, isCreate, routeId }: TaskEditorContent
                       </MenuItem>
                     ))}
                   </TextField>
+                  {metadataQuery.isError ? (
+                    <ErrorState error={metadataQuery.error} onRetry={() => void metadataQuery.refetch()} />
+                  ) : null}
                   <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                     <TextField
                       label="Est. Effort"

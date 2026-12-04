@@ -67,8 +67,7 @@
         "clientRef": "taskflow-api",
         "method": "GET",
         "path": "/api/v1/task-items/{{$.params.taskId}}",
-        "responseMapping": { "originalPriority": "$.item.priority" },
-        "idempotencyKey": "$.engine.instanceId + '-read-priority'"
+        "responseMapping": { "originalPriority": "$.item.priority" }
       },
       "edges": [
         { "on": ["Match"], "nextNodeId": "n-apply-priority" },
@@ -89,6 +88,7 @@
         "path": "/api/v1/task-items/{{$.params.taskId}}",
         "body": { "item": { "Priority": "$.context.triage.suggestedPriority" } },
         "headers": { "If-Match": "*" },
+        "responseMapping": { "appliedVersion": "$.item.version" },
         "idempotencyKey": "$.params.taskId + '-apply-priority'"
       },
       "edges": [
@@ -134,14 +134,14 @@
       "id": "n-revert-priority",
       "type": "integration",
       "label": "Compensation: revert priority",
-      "intent": "Compensation step invoked by the saga walker when downstream nodes fault after apply-priority succeeded.",
+      "intent": "Compensation step invoked by the saga walker when downstream nodes fault after apply-priority succeeded. A task changed since then keeps its newer values.",
       "retryPolicy": { "maxAttempts": 3, "backoff": "Exponential" },
       "config": {
         "clientRef": "taskflow-api",
         "method": "PATCH",
         "path": "/api/v1/task-items/{{$.params.taskId}}",
         "body": { "item": { "Priority": "$.context.originalPriority" } },
-        "headers": { "If-Match": "*" },
+        "headers": { "If-Match": "\"{{$.context.appliedVersion}}\"" },
         "idempotencyKey": "$.params.taskId + '-revert-priority'"
       }
     },
