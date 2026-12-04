@@ -1920,6 +1920,7 @@
           "Comments"
         ],
         "summary": "Search Comments with paging, filters, and sorts",
+        "description": "Requires filter.taskItemId. The default order is ascending by ID.",
         "parameters": [
           {
             "name": "includeTotal",
@@ -2033,6 +2034,7 @@
           "ChecklistItems"
         ],
         "summary": "Search ChecklistItems with paging, filters, and sorts",
+        "description": "Requires filter.taskItemId. The default order is ascending by sort order and ID.",
         "parameters": [
           {
             "name": "includeTotal",
@@ -2146,6 +2148,7 @@
           "Attachments"
         ],
         "summary": "Search Attachments with paging, filters, and sorts",
+        "description": "Requires filter.ownerType and filter.ownerId. The default order is ascending by ID.",
         "operationId": "SearchAttachments",
         "parameters": [
           {
@@ -3119,6 +3122,10 @@
       },
       "AttachmentSearchFilter": {
         "type": "object",
+        "required": [
+          "ownerType",
+          "ownerId"
+        ],
         "properties": {
           "ownerType": {
             "oneOf": [
@@ -3296,6 +3303,9 @@
       },
       "ChecklistItemSearchFilter": {
         "type": "object",
+        "required": [
+          "taskItemId"
+        ],
         "properties": {
           "taskItemId": {
             "type": [
@@ -3368,6 +3378,9 @@
       },
       "CommentSearchFilter": {
         "type": "object",
+        "required": [
+          "taskItemId"
+        ],
         "properties": {
           "taskItemId": {
             "type": [

@@ -23,7 +23,8 @@ internal class TagService(
     IRepositoryTrxn<Tag, TagId> repoTrxn,
     ITagRepositoryQuery repoQuery,
     ITenantBoundaryValidator tenantBoundaryValidator,
-    ITypedCache cache) : ITagService
+    ITypedCache cache,
+    ITaskMetadataCapacityRepository metadataCapacity) : ITagService
 {
     private Guid? RequestTenantId => requestContext.TenantId;
     private IReadOnlyCollection<string> RequestRoles => requestContext.Roles;
@@ -93,6 +94,8 @@ internal class TagService(
 
         var entityResult = dto.ToEntity(dto.TenantId);
         if (entityResult.IsFailure) return Result<DefaultResponse<TagDto>>.Failure(entityResult.ErrorMessage!);
+
+        await metadataCapacity.EnsureTagCapacityAsync(dto.TenantId, ct);
 
         var entity = entityResult.Value!;
         repoTrxn.Create(ref entity);

@@ -261,7 +261,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Search Comments with paging, filters, and sorts */
+        /**
+         * Search Comments with paging, filters, and sorts
+         * @description Requires filter.taskItemId. The default order is ascending by ID.
+         */
         post: {
             parameters: {
                 query?: {
@@ -363,7 +366,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Search ChecklistItems with paging, filters, and sorts */
+        /**
+         * Search ChecklistItems with paging, filters, and sorts
+         * @description Requires filter.taskItemId. The default order is ascending by sort order and ID.
+         */
         post: {
             parameters: {
                 query?: {
@@ -465,7 +471,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Search Attachments with paging, filters, and sorts */
+        /**
+         * Search Attachments with paging, filters, and sorts
+         * @description Requires filter.ownerType and filter.ownerId. The default order is ascending by ID.
+         */
         post: operations["SearchAttachments"];
         delete?: never;
         options?: never;
@@ -785,9 +794,9 @@ export interface components {
         /** @enum {unknown} */
         AttachmentOwnerType: "TaskItem" | "Comment";
         AttachmentSearchFilter: {
-            ownerType?: null | components["schemas"]["AttachmentOwnerType"];
+            ownerType: null | components["schemas"]["AttachmentOwnerType"];
             /** Format: uuid */
-            ownerId?: null | string;
+            ownerId: null | string;
             contentTypes?: null | string[];
             searchTerm?: null | string;
             /** Format: uuid */
@@ -834,7 +843,7 @@ export interface components {
         };
         ChecklistItemSearchFilter: {
             /** Format: uuid */
-            taskItemId?: null | string;
+            taskItemId: null | string;
             isCompleted?: null | boolean;
             searchTerm?: null | string;
             /** Format: uuid */
@@ -854,7 +863,7 @@ export interface components {
         };
         CommentSearchFilter: {
             /** Format: uuid */
-            taskItemId?: null | string;
+            taskItemId: null | string;
             searchTerm?: null | string;
             /** Format: uuid */
             tenantId?: null | string;

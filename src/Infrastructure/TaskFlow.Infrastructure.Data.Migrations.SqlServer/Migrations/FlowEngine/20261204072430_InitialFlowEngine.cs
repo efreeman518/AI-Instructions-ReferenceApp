@@ -61,6 +61,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                     PairKey = table.Column<string>(type: "nvarchar(257)", maxLength: 257, nullable: true, collation: "Latin1_General_100_BIN2"),
                     TenantKey = table.Column<string>(type: "nvarchar(129)", maxLength: 129, nullable: true, collation: "Latin1_General_100_BIN2"),
                     TimeoutAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    ResumeAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     Deadline = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
@@ -168,6 +169,12 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                 column: "OpenUntil");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Executions_CorrelationId",
+                schema: "flowengine",
+                table: "Executions",
+                column: "CorrelationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Executions_EventKey_PairKey_Status",
                 schema: "flowengine",
                 table: "Executions",
@@ -194,10 +201,24 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                 filter: "[StartKey] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Executions_Status",
+                name: "IX_Executions_Status_ResumeAt_Id",
                 schema: "flowengine",
                 table: "Executions",
-                column: "Status");
+                columns: new[] { "Status", "ResumeAt", "Id" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Executions_Status_UpdatedAt_Id",
+                schema: "flowengine",
+                table: "Executions",
+                columns: new[] { "Status", "UpdatedAt", "Id" },
+                descending: new[] { false, true, false });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Executions_TenantId_Status_UpdatedAt_Id",
+                schema: "flowengine",
+                table: "Executions",
+                columns: new[] { "TenantId", "Status", "UpdatedAt", "Id" },
+                descending: new[] { false, false, true, false });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Executions_TenantId_UpdatedAt_Id",
@@ -211,6 +232,13 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                 schema: "flowengine",
                 table: "Executions",
                 columns: new[] { "TenantKey", "EventKey", "PairKey", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Executions_UpdatedAt_Id",
+                schema: "flowengine",
+                table: "Executions",
+                columns: new[] { "UpdatedAt", "Id" },
+                descending: new[] { true, false });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Executions_WorkflowId",
@@ -281,16 +309,10 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                 columns: new[] { "InstanceId", "NodeId" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Outbox_NextRetryAt",
+                name: "IX_Outbox_PublishedAt_EnqueuedAt_NextRetryAt_AttemptCount",
                 schema: "flowengine",
                 table: "Outbox",
-                column: "NextRetryAt");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Outbox_PublishedAt",
-                schema: "flowengine",
-                table: "Outbox",
-                column: "PublishedAt");
+                columns: new[] { "PublishedAt", "EnqueuedAt", "NextRetryAt", "AttemptCount" });
         }
 
         /// <inheritdoc />

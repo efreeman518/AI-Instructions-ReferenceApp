@@ -55,7 +55,8 @@ public class TagServiceTests
         _repoTrxnMock.Object,
         _repoQueryMock.Object,
         _tenantBoundaryValidatorMock.Object,
-        _cacheMock.Object);
+        _cacheMock.Object,
+        Mock.Of<ITaskMetadataCapacityRepository>());
 
     /// <summary>Verifies that given valid DTO, when create, then returns success.</summary>
     [TestMethod]

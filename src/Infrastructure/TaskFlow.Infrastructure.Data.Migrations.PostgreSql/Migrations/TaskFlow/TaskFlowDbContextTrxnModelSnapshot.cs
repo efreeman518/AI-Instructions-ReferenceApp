@@ -283,6 +283,9 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.TaskFlow
 
                     b.HasIndex("TenantId", "ParentCategoryId");
 
+                    b.HasIndex("TenantId", "SortOrder", "Name", "Id")
+                        .HasDatabaseName("IX_Category_TenantId_SortOrder_Name_Id");
+
                     b.ToTable("Category", "taskflow");
                 });
 
@@ -323,8 +326,8 @@ namespace TaskFlow.Infrastructure.Data.Migrations.PostgreSql.Migrations.TaskFlow
 
                     b.HasKey("TenantId", "Id");
 
-                    b.HasIndex("TenantId", "TaskItemId", "Id")
-                        .HasDatabaseName("IX_ChecklistItem_TenantId_TaskItemId_Id");
+                    b.HasIndex("TenantId", "TaskItemId", "SortOrder", "Id")
+                        .HasDatabaseName("IX_ChecklistItem_TenantId_TaskItemId_SortOrder_Id");
 
                     b.ToTable("ChecklistItem", "taskflow");
                 });

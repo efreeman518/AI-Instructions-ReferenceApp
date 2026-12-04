@@ -100,11 +100,9 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
 
                     b.HasKey("InstanceId", "EntryId");
 
-                    b.HasIndex("NextRetryAt");
-
-                    b.HasIndex("PublishedAt");
-
                     b.HasIndex("InstanceId", "NodeId");
+
+                    b.HasIndex("PublishedAt", "EnqueuedAt", "NextRetryAt", "AttemptCount");
 
                     b.ToTable("Outbox", "flowengine");
                 });
@@ -167,6 +165,9 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");
 
+                    b.Property<DateTimeOffset>("ResumeAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("StartKey")
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
@@ -206,22 +207,33 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.FlowEngin
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CorrelationId");
+
                     b.HasIndex("ParentInstanceId");
 
                     b.HasIndex("StartKey")
                         .IsUnique()
                         .HasFilter("[StartKey] IS NOT NULL");
 
-                    b.HasIndex("Status");
-
                     b.HasIndex("WorkflowId");
+
+                    b.HasIndex("UpdatedAt", "Id")
+                        .IsDescending(true, false);
 
                     b.HasIndex("EventKey", "PairKey", "Status");
 
                     b.HasIndex("EventKey", "Status", "Id");
 
+                    b.HasIndex("Status", "ResumeAt", "Id");
+
+                    b.HasIndex("Status", "UpdatedAt", "Id")
+                        .IsDescending(false, true, false);
+
                     b.HasIndex("TenantId", "UpdatedAt", "Id")
                         .IsDescending(false, true, false);
+
+                    b.HasIndex("TenantId", "Status", "UpdatedAt", "Id")
+                        .IsDescending(false, false, true, false);
 
                     b.HasIndex("TenantKey", "EventKey", "PairKey", "Status");
 

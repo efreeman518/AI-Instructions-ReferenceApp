@@ -62,7 +62,8 @@ internal sealed class CreateCategoryHandler(
     ICategoryRepositoryTrxn repoTrxn,
     ICategoryRepositoryQuery repoQuery,
     ITenantBoundaryValidator tenantBoundaryValidator,
-    ITypedCache cache)
+    ITypedCache cache,
+    ITaskMetadataCapacityRepository metadataCapacity)
     : IRequestHandler<CreateCategoryCommand, Result<DefaultResponse<CategoryDto>>>
 {
     /// <summary>Handles create category requests and returns the application result.</summary>
@@ -92,6 +93,8 @@ internal sealed class CreateCategoryHandler(
 
         var entityResult = dto.ToEntity(dto.TenantId);
         if (entityResult.IsFailure) return Result<DefaultResponse<CategoryDto>>.Failure(entityResult.ErrorMessage!);
+
+        await metadataCapacity.EnsureCategoryCapacityAsync(dto.TenantId, ct);
 
         var entity = entityResult.Value!;
         repoTrxn.Create(ref entity);

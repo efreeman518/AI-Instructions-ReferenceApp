@@ -61,7 +61,7 @@ public class CategoryDeleteAtomicityTests
             var repo = new CategoryRepositoryTrxn(db);
             var result = style == Service
                 ? await new CategoryService(NullLogger<CategoryService>.Instance, RequestContext(), repo,
-                    new CategoryRepositoryQuery(queryDb), Boundary, Cache).DeleteAsync(categoryId, expectedVersion: null, ct)
+                    new CategoryRepositoryQuery(queryDb), Boundary, Cache, new TaskMetadataCapacityRepository(db)).DeleteAsync(categoryId, expectedVersion: null, ct)
                 : await new DeleteCategoryHandler(NullLogger<DeleteCategoryHandler>.Instance, RequestContext(), repo, Boundary, Cache)
                     .HandleAsync(new DeleteCategoryCommand(categoryId, ExpectedVersion: null), ct);
 
@@ -103,7 +103,7 @@ public class CategoryDeleteAtomicityTests
             var repo = new CategoryRepositoryTrxn(db);
             var result = style == Service
                 ? await new CategoryService(NullLogger<CategoryService>.Instance, RequestContext(), repo,
-                    new CategoryRepositoryQuery(queryDb), Boundary, Cache).DeleteAsync(categoryId, expectedVersion: null, ct)
+                    new CategoryRepositoryQuery(queryDb), Boundary, Cache, new TaskMetadataCapacityRepository(db)).DeleteAsync(categoryId, expectedVersion: null, ct)
                 : await new DeleteCategoryHandler(NullLogger<DeleteCategoryHandler>.Instance, RequestContext(), repo, Boundary, Cache)
                     .HandleAsync(new DeleteCategoryCommand(categoryId, ExpectedVersion: null), ct);
 
