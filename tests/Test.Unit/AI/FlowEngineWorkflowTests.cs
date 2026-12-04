@@ -113,12 +113,17 @@ public sealed class FlowEngineWorkflowTests
         Assert.AreEqual("n-faulted", instance.CurrentNodeId, $"Expected fault-path routing. Error: {instance.Error?.Message}");
     }
 
+    /// <summary>The undo names the version the apply wrote, so a task changed since then keeps its newer priority.</summary>
     [TestMethod]
-    public async Task TriageWorkflow_WhenPublishFails_RestoresThePriorityReturnedByGet()
+    [DataRow(false, "Low")]
+    [DataRow(true, "Medium")]
+    public async Task TriageWorkflow_WhenPublishFails_RestoresThePriorityUnlessTheTaskChangedSince(
+        bool changedSince, string expectedPriority)
     {
         var taskId = Guid.NewGuid();
         var calls = new List<string>();
         var priority = "Low";
+        const long appliedVersion = 7;
 
         using var provider = BuildProvider(
             chatReply: """{"suggestedPriority":"High","confidence":0.9}""",
@@ -130,16 +135,22 @@ public sealed class FlowEngineWorkflowTests
                     return Task.FromResult(OkResponse(priority));
 
                 Assert.AreEqual("PATCH", request.Method);
-                priority = request.Body!.Value.GetProperty("item").GetProperty("Priority").GetString()!;
-                calls.Add(priority);
-                return Task.FromResult(OkResponse());
+                var requested = request.Body!.Value.GetProperty("item").GetProperty("Priority").GetString()!;
+                calls.Add($"{requested} {request.Headers!["If-Match"]}");
+                if (calls.Count > 3 && changedSince)
+                {
+                    priority = "Medium";
+                    return Task.FromResult(ErrorResponse(412));
+                }
+                priority = requested;
+                return Task.FromResult(OkResponse(priority, appliedVersion));
             },
             messageOutcome: DecisionOutcome.Error);
 
         await StartAsync(provider, "ai-task-triage", taskId);
 
-        Assert.AreEqual("Low", priority);
-        CollectionAssert.AreEqual(new[] { "GET", "PATCH", "High", "PATCH", "Low" }, calls);
+        Assert.AreEqual(expectedPriority, priority);
+        CollectionAssert.AreEqual(new[] { "GET", "PATCH", "High *", "PATCH", $"Low \"{appliedVersion}\"" }, calls);
     }
 
     // ── ai-task-decomposer ──────────────────────────────────────────────────────
@@ -289,11 +300,11 @@ public sealed class FlowEngineWorkflowTests
         return dict?.TryGetValue(key, out var el) == true ? el.GetString() : null;
     }
 
-    private static ClientResponse OkResponse(string priority = "Low") => new()
+    private static ClientResponse OkResponse(string priority = "Low", long version = 1) => new()
     {
         StatusCode = 200,
         Outcome = DecisionOutcome.Match,
-        Body = JsonSerializer.SerializeToElement(new { item = new { priority } }),
+        Body = JsonSerializer.SerializeToElement(new { item = new { priority, version } }),
         Headers = new Dictionary<string, string>()
     };
 

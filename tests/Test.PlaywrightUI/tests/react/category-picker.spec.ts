@@ -21,3 +21,20 @@ test("offers active categories and retains the task's assigned inactive category
   await picker.click();
   await expect(page.getByRole("option", { name: "Assigned category" })).toBeVisible();
 });
+
+for (const path of ["/tasks", "/tasks/new"]) {
+  test(`shows a failed category load on ${path} and loads the categories on retry`, async ({ page }) => {
+    let fail = true;
+    await page.route("**/api/v1/task-metadata", (route) => fail
+      ? route.fulfill({ status: 400, json: { title: "Categories are unavailable" } })
+      : route.fulfill({ json: { categories: [], tags: [] } }));
+    await page.route("**/api/v1/task-items/search", (route) => route.fulfill({ json: { items: [], hasMore: false } }));
+
+    await page.goto(path);
+    const alert = page.getByRole("alert");
+    await expect(alert).toBeVisible();
+    fail = false;
+    await alert.getByRole("button", { name: "Retry" }).click();
+    await expect(alert).toHaveCount(0);
+  });
+}

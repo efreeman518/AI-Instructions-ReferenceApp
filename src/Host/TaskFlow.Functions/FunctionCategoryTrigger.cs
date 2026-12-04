@@ -53,7 +53,7 @@ public class FunctionCategoryTrigger(
         }
         catch (InvalidRequestException exception)
         {
-            // The tenant is at its category limit.
+            // The service refused the request, such as at the category limit.
             var refused = req.CreateResponse(HttpStatusCode.BadRequest);
             await refused.WriteAsJsonAsync(new { message = exception.Message }, ct);
             return refused;

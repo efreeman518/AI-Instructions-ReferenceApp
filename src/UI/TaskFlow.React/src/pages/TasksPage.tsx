@@ -225,6 +225,9 @@ export function TasksPage() {
         </Box>
       </Paper>
 
+      {metadataQuery.isError ? (
+        <ErrorState error={metadataQuery.error} onRetry={() => void metadataQuery.refetch()} />
+      ) : null}
       {tasksQuery.isLoading ? <LoadingState label="Loading tasks" /> : null}
       {tasksQuery.isError ? <ErrorState error={tasksQuery.error} onRetry={() => void tasksQuery.refetch()} /> : null}
 
