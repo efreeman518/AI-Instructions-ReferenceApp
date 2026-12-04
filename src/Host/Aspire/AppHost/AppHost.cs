@@ -3,6 +3,10 @@ using Aspire.Hosting.Azure;
 using System.Data.Common;
 using TaskFlow.Hosting;
 
+// Aspire 17 builds the services at startup and, on Windows, waits until MSBuild's reusable nodes exit (15 idle minutes),
+// because they keep the build's output open. Remove when Aspire no longer waits for them.
+Environment.SetEnvironmentVariable("MSBUILDDISABLENODEREUSE", "1");
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 // Testing environment: set by test classes before calling DistributedApplicationTestingBuilder.
