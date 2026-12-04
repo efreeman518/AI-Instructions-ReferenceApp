@@ -1839,7 +1839,7 @@ cd tests/Test.PlaywrightUI &amp;&amp; npm run test
 <td><strong>ai-task-triage</strong></td>
 <td>Automatic on <code>TaskItemCreatedEvent</code> via Functions + <code>IWorkflowTrigger</code>; manual dashboard runs still supported</td>
 <td><code>tenantId</code>, <code>taskId</code>, <code>description</code> (required)</td>
-<td>2-of-3 human quorum, 12 h escalation, saga <code>compensationNodeId</code> revert on downstream fault, idempotency keys on every side-effect node</td>
+<td>human approval of Critical priority, saga <code>compensationNodeId</code> revert on downstream fault, idempotency keys on every side-effect node</td>
 </tr>
 <tr>
 <td><strong>ai-task-decomposer</strong></td>

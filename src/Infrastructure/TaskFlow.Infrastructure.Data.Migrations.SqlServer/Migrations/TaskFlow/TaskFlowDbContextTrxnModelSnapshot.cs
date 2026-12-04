@@ -18,7 +18,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.TaskFlow
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("taskflow")
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -103,7 +103,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.TaskFlow
 
                     b.HasKey("Consumer", "MessageId");
 
-                    b.HasIndex("CompletedAtUtc", "LeaseExpiresUtc")
+                    b.HasIndex("CompletedAtUtc", "LeaseExpiresUtc", "Consumer", "MessageId")
                         .HasDatabaseName("IX_ConsumerInbox_Retention");
 
                     b.ToTable("ConsumerInbox", "taskflow");
@@ -177,7 +177,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.TaskFlow
                     b.HasIndex("LeaseToken")
                         .HasDatabaseName("IX_OutboxMessage_LeaseToken");
 
-                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc")
+                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount")
                         .HasDatabaseName("IX_OutboxMessage_Dispatch");
 
                     b.ToTable("OutboxMessage", "taskflow");
@@ -607,7 +607,7 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.TaskFlow
                     b.HasIndex("LeaseToken")
                         .HasDatabaseName("IX_BlobDeleteWork_LeaseToken");
 
-                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc")
+                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount")
                         .HasDatabaseName("IX_BlobDeleteWork_Dispatch");
 
                     b.ToTable("BlobDeleteWork", "taskflow");

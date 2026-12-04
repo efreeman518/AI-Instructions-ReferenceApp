@@ -86,7 +86,10 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.Scheduler
                     b.HasIndex("LeaseToken")
                         .HasDatabaseName("IX_ScheduledJob_LeaseToken");
 
-                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc")
+                    b.HasIndex("JobName", "DeadLetteredAtUtc", "AvailableAtUtc", "Id")
+                        .HasDatabaseName("IX_ScheduledJob_Job");
+
+                    b.HasIndex("DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount", "JobName")
                         .HasDatabaseName("IX_ScheduledJob_Dispatch");
 
                     b.ToTable("ScheduledJob", "scheduler");
@@ -168,10 +171,10 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.Scheduler
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FinishedUtc")
+                    b.HasIndex("FinishedUtc", "Id")
                         .HasDatabaseName("IX_ScheduledJobRun_Finished");
 
-                    b.HasIndex("JobName", "FinishedUtc")
+                    b.HasIndex("JobName", "FinishedUtc", "Id")
                         .HasDatabaseName("IX_ScheduledJobRun_Job");
 
                     b.ToTable("ScheduledJobRun", "scheduler");

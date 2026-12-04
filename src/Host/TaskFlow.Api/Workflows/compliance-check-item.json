@@ -90,7 +90,7 @@
       "id": "n-escalate",
       "type": "human",
       "label": "Human review of expired evidence",
-      "intent": "Compliance officer reviews and signs off; 48h SLA with escalation.",
+      "intent": "Compliance officer reviews and signs off within 48h.",
       "config": {
         "title": "Expired compliance evidence: {{$.params.currentItem.title}}",
         "assignedTo": "role:compliance-officer",

@@ -4,7 +4,7 @@ Canonical current evidence for the TaskFlow reference application. Historical ph
 
 > Update this file only from observed results. TaskFlow CI records the scaffold checkout commit used for cross-repository validation so failures remain diagnosable without creating a compatibility pin.
 
-TaskFlow runs on the EF.Packages 2.0 platform packages (every `EF.*` platform id at 2.0.164; EF.FilterBuilder and the EF.FlowEngine ids at 1.0.293; the feed keeps only the newest 12 versions of each package, so 1.0.237 was no longer restorable). A 2026-10-13 freshness audit checked every `Directory.Packages.props` entry against nuget.org and the EF feed, plus the repository tools, Uno.Sdk (6.7.30) and the npm packages: all are on their latest stable release, except `typescript` (held on ~6.0.3: typescript-eslint 8.71.2 accepts typescript >=4.8.4 <6.1.0) and `@types/node` (24.19.2, the Node 24 line CI runs, not 26.x); `Aspire.Azure.AI.Inference` is on its 13.6.4 preview line (no stable release). Aspire is on 17.0.0; `Aspire.Azure.AI.Inference` stays on its 13.6.5 preview (no 17.x release). `global.json` pins .NET SDK 10.0.404 (latest; runtime 10.0.15) with the same 10.0.400-band workload set (android 36.1.118, ios/maccatalyst 27.0.10722, maui-windows 10.0.110, wasm-tools 10.0.113). Results below distinguish passed, blocked, and not-run evidence; each table names its run date.
+TaskFlow runs on the EF.Packages 2.0 platform packages (every `EF.*` platform id at 2.0.177; EF.FilterBuilder and the EF.FlowEngine ids at 1.0.326; the feed keeps only the newest 12 versions of each package, so 1.0.237 was no longer restorable). A 2026-10-13 freshness audit checked every `Directory.Packages.props` entry against nuget.org and the EF feed, plus the repository tools, Uno.Sdk (6.7.30) and the npm packages: all are on their latest stable release, except `typescript` (held on ~6.0.3: typescript-eslint 8.71.2 accepts typescript >=4.8.4 <6.1.0) and `@types/node` (24.19.2, the Node 24 line CI runs, not 26.x); `Aspire.Azure.AI.Inference` is on its 13.6.4 preview line (no stable release). Aspire is on 17.0.0; `Aspire.Azure.AI.Inference` stays on its 13.6.5 preview (no 17.x release). `global.json` pins .NET SDK 10.0.404 (latest; runtime 10.0.15) with the same 10.0.400-band workload set (android 36.1.118, ios/maccatalyst 27.0.10722, maui-windows 10.0.110, wasm-tools 10.0.113). Results below distinguish passed, blocked, and not-run evidence; each table names its run date.
 
 ## Current acceptance (2026-10-13, SDK recheck 2026-10-27)
 
@@ -67,24 +67,24 @@ TRX evidence and per-lane logs are under `tests/TestResults/Acceptance-2026-10-1
 
 A Debug restore of the Uno project followed by a Release `--no-restore` build fails with `UNOB0019` (the DevServer targets are imported for a Debug restore); restore in the configuration you build, as CI does.
 
-`dotnet ef migrations has-pending-model-changes` is clean for all 6 context/provider pairs (TaskFlow, FlowEngine and Scheduler, each against SqlServer and PostgreSql; `dotnet ef migrations has-pending-model-changes` per pair and `MigrationModelContractTests` in Test.Unit, 2026-11-18 against EF Core 10.0.15, EF.FlowEngine 1.0.283 and EF.Data.Scheduling 2.0.162). Each pair has exactly one initial migration (D-025, `MigrationBaselineArchitectureTests`); the TaskFlow context's `InitialCreate` was regenerated on 2026-10-03 for the `Attachment.StorageKey` column (D-075, max 400), the FlowEngine context's `InitialFlowEngine` on 2026-10-13 for the EF.FlowEngine 1.0.237 512-character tag value and `(Key, Value)` index (a dev volume created before it is dropped, README), the Scheduler context's `InitialScheduler` on 2026-11-18 for the EF.Data.Scheduling 2.0.162 tables (`ScheduledJob`, `CronJobState`, `ScheduledJobRun`, `ScheduledJobDefinition` in schema `scheduler`), and `DatabaseMigratorIntegrationTests` applies all targets to an empty database on PostgreSQL and SQL Server.
+`dotnet ef migrations has-pending-model-changes` is clean for all 6 context/provider pairs (TaskFlow, FlowEngine and Scheduler, each against SqlServer and PostgreSql; `dotnet ef migrations has-pending-model-changes` per pair and `MigrationModelContractTests` in Test.Unit, 2026-12-03 against EF Core 10.0.15, EF.FlowEngine 1.0.326 and EF.Data.Scheduling 2.0.177). Each pair has exactly one initial migration (D-025, `MigrationBaselineArchitectureTests`); all six were regenerated on 2026-12-03 for the EF.Data 2.0.177 outbox, inbox and scheduler indexes and the EF.FlowEngine 1.0.326 tables (a dev volume created before that is dropped, README), and `DatabaseMigratorIntegrationTests` applies all targets to an empty database on PostgreSQL and SQL Server.
 
 ## Test Status
 
 ### Fast matrix
 
-Release `--no-build` after a `--no-incremental` Release solution build (0 warnings, 0 errors), run serially; 2026-10-13 (EF.* 2.0.132, EF.FlowEngine and EF.FilterBuilder 1.0.237) for Test.Unit, Test.Architecture, Test.Endpoints, Test.Integration.FlowEngine, Test.UI and Test.Mutation; 2026-09-29 for Test.PlaywrightUI; Test.Unit and Test.Architecture re-run 2026-11-07 in Debug `--no-build` after a 0-warning solution build. No failed, skipped, or inconclusive tests:
+Release `--no-build` after a `--no-incremental` Release solution build (0 warnings, 0 errors), run serially; 2026-10-13 (EF.* 2.0.132, EF.FlowEngine and EF.FilterBuilder 1.0.237) for Test.Mutation; 2026-09-29 for Test.PlaywrightUI; every other project 2026-12-03 in Debug `--no-build` (EF.* 2.0.177). No failed, skipped, or inconclusive tests:
 
 | Project | Passed | Duration |
 |---|---:|---:|
-| Test.Unit | 740 | 11 s |
-| Test.UI | 54 | 1 s |
-| Test.Architecture | 87 | 1 s |
-| Test.Endpoints | 297 | 14 s |
-| Test.Integration.FlowEngine | 40 | 0.3 s |
+| Test.Unit | 736 | 19 s |
+| Test.UI | 54 | 4 s |
+| Test.Architecture | 87 | 4 s |
+| Test.Endpoints | 298 | 33 s |
+| Test.Integration.FlowEngine | 44 | 0.7 s |
 | Test.Mutation | 27 | 0.1 s |
 | Test.PlaywrightUI (`TestCategory=Unit`) | 1 | 0.1 s |
-| **Total** | **1252** | |
+| **Total** | **1247** | |
 
 `Test.Unit` used the CI 15-second blame-hang timeout. The Release build is the analyzer gate: `TreatWarningsAsErrors` fails it on any warning-severity diagnostic. `RedisConfiguredButUnreachable_LimiterFailsOpen` bounds fail-open latency with a production-shaped connection string (373 ms). Types the EF.* packages own are tested by the package suites, not here.
 

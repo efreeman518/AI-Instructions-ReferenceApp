@@ -3,7 +3,9 @@ using EF.FlowEngine.Definition.NodeConfigs;
 using EF.FlowEngine.Impl;
 using EF.FlowEngine.Model;
 using System.Reflection;
+using System.Security.Claims;
 using System.Text.Json;
+using TaskFlow.Application.Contracts;
 
 namespace Test.Integration.FlowEngine;
 
@@ -64,6 +66,28 @@ public class WorkflowDefinitionValidityTests
         // ValidateAndThrow surfaces validator errors (unknown node types, dangling edges,
         // missing required fields, malformed JSON schemas) as a typed exception.
         WorkflowDefinitionValidator.ValidateAndThrow(def);
+    }
+
+    /// <summary>
+    /// Verifies the fixed Scaffold identity holds every role a human task is assigned to, and that one response completes
+    /// the task: that identity is the only responder, so any other role or a higher quorum leaves the workflow waiting.
+    /// </summary>
+    [TestMethod]
+    [DynamicData(nameof(AllWorkflows))]
+    [TestCategory("Integration")]
+    public void Each_Human_Task_Can_Be_Completed_By_The_Scaffold_Principal(string fileName, string _id, string _version)
+    {
+        using var json = JsonDocument.Parse(ReadWorkflowFile(fileName));
+        var held = ScaffoldPrincipal.Claims.Where(claim => claim.Type == ClaimTypes.Role).Select(claim => "role:" + claim.Value).ToHashSet();
+
+        foreach (var node in json.RootElement.GetProperty("nodes").EnumerateObject().Where(n => n.Value.GetProperty("type").GetString() == "human"))
+        {
+            var config = node.Value.GetProperty("config");
+            Assert.Contains(config.GetProperty("assignedTo").GetString()!, held, node.Name);
+            Assert.AreEqual(1, config.GetProperty("quorum").GetInt32(), node.Name);
+            if (config.TryGetProperty("escalation", out var escalation))
+                Assert.Contains(escalation.GetProperty("reassignTo").GetString()!, held, node.Name);
+        }
     }
 
     /// <summary>

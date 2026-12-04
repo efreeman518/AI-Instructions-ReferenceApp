@@ -94,7 +94,13 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.Scheduler
                 name: "IX_ScheduledJob_Dispatch",
                 schema: "scheduler",
                 table: "ScheduledJob",
-                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "LeaseExpiresUtc" });
+                columns: new[] { "DeadLetteredAtUtc", "AvailableAtUtc", "Id", "LeaseExpiresUtc", "AttemptCount", "JobName" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ScheduledJob_Job",
+                schema: "scheduler",
+                table: "ScheduledJob",
+                columns: new[] { "JobName", "DeadLetteredAtUtc", "AvailableAtUtc", "Id" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_ScheduledJob_LeaseToken",
@@ -106,13 +112,13 @@ namespace TaskFlow.Infrastructure.Data.Migrations.SqlServer.Migrations.Scheduler
                 name: "IX_ScheduledJobRun_Finished",
                 schema: "scheduler",
                 table: "ScheduledJobRun",
-                column: "FinishedUtc");
+                columns: new[] { "FinishedUtc", "Id" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_ScheduledJobRun_Job",
                 schema: "scheduler",
                 table: "ScheduledJobRun",
-                columns: new[] { "JobName", "FinishedUtc" });
+                columns: new[] { "JobName", "FinishedUtc", "Id" });
         }
 
         /// <inheritdoc />
