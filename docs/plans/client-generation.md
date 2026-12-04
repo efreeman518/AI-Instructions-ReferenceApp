@@ -36,7 +36,7 @@ endpoint change fails this test, not silently.
 
 ## 2. Regenerate the .NET Refit client
 
-The root `dotnet-tools.json` pins Refitter 2.3.0 so regeneration uses the same generator version locally and in automation.
+The root `dotnet-tools.json` pins Refitter 2.4.5 so regeneration uses the same generator version locally and in automation.
 
 ```powershell
 dotnet tool run refitter -- --settings-file src/UI/TaskFlow.ApiClient/.refitter --no-banner
@@ -98,7 +98,7 @@ flattened `DefaultResponseOfTaskItemDto`-equivalent shape is structurally identi
 
 ## Tool versions
 
-- `refitter` 2.3.0, pinned in `dotnet-tools.json` (repo-local, `dotnet tool restore`).
+- `refitter` 2.4.5, pinned in `dotnet-tools.json` (repo-local, `dotnet tool restore`).
 - `openapi-typescript` 7.13.0, pinned as a `devDependency` in `src/UI/TaskFlow.React/package.json`.
-- `Microsoft.Extensions.ApiDescription.Server` 10.0.12 (matches the `Microsoft.AspNetCore.OpenApi`
+- `Microsoft.Extensions.ApiDescription.Server` 10.0.15 (matches the `Microsoft.AspNetCore.OpenApi`
   pin), `PackageVersion` in `Directory.Packages.props`.
