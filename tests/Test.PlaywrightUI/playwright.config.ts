@@ -33,7 +33,7 @@ const useSystemChrome = process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === "true" || (
 const chromeFallback = useSystemChrome ? { channel: "chrome" } : {};
 
 export default defineConfig({
-  outputDir: "./node_modules/.cache/playwright-results",
+  outputDir: "../TestResults/Test.PlaywrightUI/playwright",
   reporter: [["list"]],
   workers: 1,
   retries: 1,

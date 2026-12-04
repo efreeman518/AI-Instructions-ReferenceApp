@@ -109,6 +109,8 @@ internal static class TypeScriptPlaywrightRunner
                     PlaywrightCliPath,
                     "test",
                     $"--project={project}",
+                    // Each run empties its output folder, so projects do not share one.
+                    $"--output=../TestResults/Test.PlaywrightUI/{project}",
                     "--retries=0",
                     "--max-failures=1",
                     $"--timeout={(long)testTimeout.TotalMilliseconds}"
